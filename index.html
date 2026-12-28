@@ -11,6 +11,9 @@
 /* MEDDPICC Roleplay Coach v3. Prototype by Erwin Angeles, built with AI help. Not affiliated with Cohere.
    Runs on the Cohere Chat API (v2) with the user's own key, typed on screen and kept in this browser.
    Colours follow Cohere's public palette: ink #17171C, paper #FAFAFA, coral #FF7759, deep green #003C33. */
+:root{--bg:#FAFAFA;--ink:#17171C;--mut:#5F5F6B;--card:#FFFFFF;--line:#E2E0DA;--stone:#EEECE7;--coralsoft:#FFE3DC;--green:#003C33;--greensoft:#EDFCE9;--btn:#17171C;--btnink:#FAFAFA;--ok:#0B6B4F;--mid:#A15C00;--no:#B30000;--coral:#FF7759}
+@media (prefers-color-scheme:dark){:root{--bg:#17171C;--ink:#FAFAFA;--mut:#A3A3AE;--card:#212126;--line:#34343C;--stone:#2A2A31;--coralsoft:#4A2A23;--green:#7FC8B4;--greensoft:#183A33;--btn:#FAFAFA;--btnink:#17171C;--ok:#5FD39A;--mid:#F3B04F;--no:#FF8A80}}
+/* Browsers with light-dark() use the rules below instead. */
 :root{color-scheme:light dark;
 --bg:light-dark(#FAFAFA,#17171C);--ink:light-dark(#17171C,#FAFAFA);--mut:light-dark(#5F5F6B,#A3A3AE);
 --card:light-dark(#FFFFFF,#212126);--line:light-dark(#E2E0DA,#34343C);--stone:light-dark(#EEECE7,#2A2A31);
@@ -56,15 +59,19 @@ main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px}
 @media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
 .brief{background:var(--stone);border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
 #focusline{font-size:14px;color:var(--green);font-weight:600}
-details.key summary{cursor:pointer;font-weight:600;min-height:32px}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:6px}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap}.keyrow input{flex:1 1 220px}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
 .check input{min-height:auto;width:18px;height:18px}
 #keystate{font-size:13px;margin-top:6px}
 
-#call .top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px}
-#turns{font-size:14px;color:var(--mut);white-space:nowrap}
-#log{display:flex;flex-direction:column;gap:10px;min-height:200px;max-height:56vh;overflow-y:auto;padding:4px 2px 12px}
+#call .top{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-bottom:10px}
+#say[readonly]{opacity:.6}
+#turns{font-size:14px;color:var(--mut);white-space:nowrap;margin-left:auto}
+#backsetup{min-height:44px;font-size:14px}
+.resume{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--coralsoft);border-radius:12px;padding:10px 14px;margin:12px 0}.resume span{flex:1 1 220px;font-size:15px}
+#log{display:flex;flex-direction:column;gap:10px;min-height:160px;max-height:56vh;max-height:56dvh;overflow-y:auto;padding:4px 2px 12px}
+@media(max-width:600px){#log{max-height:42vh;max-height:42dvh}}
 .msg{max-width:86%;padding:10px 14px;border-radius:16px;white-space:pre-wrap;overflow-wrap:anywhere}
 .msg .who{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}
 .buyer{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
@@ -113,15 +120,13 @@ ol.coach li{margin-bottom:10px}
 #histlist{list-style:none;padding:0;margin:10px 0 0;display:flex;flex-direction:column;gap:8px}
 #histlist li{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:12px;padding:8px 10px;background:var(--bg)}
 #histlist li span{flex:1 1 200px;font-size:14px}
-#histlist button{min-height:36px;padding:0 12px;font-size:14px}
+#histlist button{min-height:44px;padding:0 14px;font-size:14px}
 
 #how,#foot,#histwrap{max-width:1240px;margin:auto}
-#histwrap details{border-top:1px solid var(--line);padding-top:12px}#histwrap summary{cursor:pointer;font-weight:600;min-height:32px}
-#how details{border-top:1px solid var(--line);padding-top:12px}
-#how summary{cursor:pointer;font-weight:600;min-height:32px}
+#histwrap details,#how details{border-top:1px solid var(--line);padding-top:12px}
 #how ol{padding-left:20px}
 #foot{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;gap:8px 16px;justify-content:space-between;align-items:center;border-top:1px solid var(--line)}
-#foot button{min-height:36px;font-size:14px}
+#foot button{min-height:44px;font-size:14px}
 
 #coachview{position:fixed;inset:0;background:rgba(10,10,14,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;z-index:10;overflow-y:auto}
 #coachview .sheet{background:var(--card);border-radius:18px;max-width:900px;width:100%;padding:20px;border:1px solid var(--line)}
@@ -171,13 +176,14 @@ ol.coach li{margin-bottom:10px}
     </div>
     <div class="brief" id="brief"></div>
     <div id="focusline"></div>
+    <div id="resume" class="resume" hidden><span id="resumetext"></span><button class="pri" id="resumego">Resume</button><button id="resumedrop">Discard</button></div>
     <div class="acts"><button class="pri" id="start">Start the call</button><button id="sample">Play sample session</button></div>
     <p class="small mut">All buyers and companies are fictional. Cohere product facts come from public sources as of Dec 2026.</p>
 
   </div>
 
   <div id="call" class="panel" hidden>
-    <div class="top"><h2 style="font-size:21px" id="calltitle"></h2><span id="turns"></span></div>
+    <div class="top"><h2 style="font-size:21px" id="calltitle"></h2><span id="turns"></span><button id="backsetup">Back to setup</button></div>
     <div id="log" aria-live="polite"></div>
     <div id="banner" role="alert" hidden><span id="bannertext"></span><button id="bannerretry" hidden>Try again</button><button id="bannersample">Load sample session</button></div>
     <div id="composer">
@@ -204,7 +210,7 @@ ol.coach li{margin-bottom:10px}
   <h3>Score by letter</h3>
   <p class="small mut">Check each score against the quote. Change any you disagree with, then lock the review.</p>
   <table><thead><tr><th>Letter</th><th>AI</th><th>Yours</th><th>Evidence from your lines</th><th>Why</th></tr></thead><tbody id="rows"></tbody></table>
-  <div class="acts"><button class="pri" id="lock">Lock review</button><span id="status"></span></div>
+  <div class="acts"><button class="pri" id="lock">Lock review</button><button id="retrycoach" hidden>Retry coaching</button><span id="status"></span></div>
   <h3>Coaching points</h3>
   <ol class="coach" id="coach"></ol>
   <h3>Next drill</h3>
@@ -214,7 +220,7 @@ ol.coach li{margin-bottom:10px}
 </section>
 
 <section id="histwrap" class="band" style="padding-bottom:0">
-  <details class="hist" id="histbox">
+  <details id="histbox">
     <summary>History <span class="mut small" id="histcount"></span></summary>
     <p class="small mut" style="margin:6px 0 0">Your last 20 scored calls, kept in this browser only.</p>
     <p class="small" id="histnote" hidden style="color:var(--mid);margin:6px 0 0">Finish or end this call to open a saved one.</p>
@@ -226,11 +232,11 @@ ol.coach li{margin-bottom:10px}
     <summary>How it works</summary>
     <ol>
       <li><b>Buyer prompt.</b> Cohere plays the buyer from a written brief: their role, the company's situation and eight hidden facts, one per MEDDPICC letter. A fact comes out only when you ask a good, specific question.</li>
-      <li><b>Scoring prompt.</b> When the call ends, a second, separate call to Cohere reads the transcript against a rubric and returns Covered, Partial or Missed per letter, with the line of yours that earned it. Coaching uses only what came up in your call, so missed facts stay hidden for the next drill.</li>
+      <li><b>Scoring, in two steps.</b> When the call ends, a scorer call reads the transcript against the buyer's hidden facts and returns Covered, Partial or Missed per letter, with the line of yours that earned it. Covered needs a real quote from your lines. A separate coach call then writes the feedback from the transcript and scores only, so missed facts stay hidden for the next drill.</li>
       <li><b>You review.</b> You can override any score before you lock it. The AI suggests, the seller or coach decides.</li>
-      <li><b>Next drill.</b> The scorer picks your weakest letters. Starting the drill tells the buyer to guard those harder.</li>
+      <li><b>Next drill.</b> The coach picks your weakest letters. Starting the drill tells the buyer to guard those harder.</li>
     </ol>
-    <p class="small mut">One call to Cohere per buyer reply, one for scoring. A 4-turn run uses about 5 calls. Sample sessions use none. No server, no database: your key, history and scores stay in this browser.</p>
+    <p class="small mut">One call to Cohere per buyer reply, plus two for scoring and coaching. A 4-turn run uses about 6 calls. Sample sessions use none. No server, no database: your key, history and scores stay in this browser.</p>
   </details>
 </section>
 
@@ -279,7 +285,7 @@ kr:{
     Dc:'Must run fully inside the bank (on-prem or air-gapped), Korean-language accuracy on financial documents, full audit logs, GPU cost and total cost of ownership, fit with Korea\u2019s network separation rules and supervisor expectations.',
     Dp:'8-week proof of concept, then IT security review, then Risk Committee, then the Board IT committee. Decision targeted for end of Q2.',
     P:'Purchases go through an approved SI partner acting as reseller. Legal and procurement take about 6 weeks. The new budget is set in January. New vendors complete a security questionnaire first.',
-    Ch:'Director Han could champion this if the seller helps build the business case for Lee and shows how it makes her team look good. Never said outright; warms up only if asked what success means for her, or offered help selling it internally.',
+    Ch:'Director Han would back this internally if the seller helps build the business case for Lee and shows how it makes her team look good. Never said outright; warms up only if asked what success means for her, or offered help selling it internally.',
     Co:'A local Korean LLM vendor is already in a PoC. The IT team prefers open-source models run in-house. Microsoft is also pitching.'},
   sources:'Bank, people and figures: fictional, written for this prototype. Cohere facts: North, Compass, Command and private or air-gapped deployment from Cohere\u2019s product pages; Seoul office and LG CNS partnership from Korean press (Aug 2026); Upstage partnership from The Korea Times (17 Nov 2026).'
 },
@@ -300,7 +306,7 @@ sg:{
     Dc:'Data must stay in Singapore and meet MAS technology risk and outsourcing expectations. Adjusters keep the final decision, with a full audit trail. Must work with the existing claims system and with English and Chinese documents.',
     Dp:'A 6-week pilot on motor claims, then Technology Risk review, then the Board Risk Committee. The regional group office in Hong Kong also reviews. Decision by end of Q3.',
     P:'Vendors must be on the group\u2019s approved panel and pass a due diligence questionnaire. A material outsourcing may need MAS notification. Legal takes about 8 weeks. Budget is set in October.',
-    Ch:'Ms. Tan would champion this if the seller helps her quantify the complaint reduction for Mr. Ong. It would fund her wider ops transformation. Never said outright; warms up only if asked what success means for her, or offered help building the case.',
+    Ch:'Ms. Tan would back this internally if the seller helps her quantify the complaint reduction for Mr. Ong. It would fund her wider ops transformation. Never said outright; warms up only if asked what success means for her, or offered help building the case.',
     Co:'The claims platform vendor is adding gen-AI features. Group IT is rolling out Microsoft Copilot. An insurtech startup gave a demo last month.'},
   sources:'Insurer, people and figures: fictional, written for this prototype. Regulators named (MAS, FIDReC) are real Singapore bodies, referenced in general terms only. Cohere facts from Cohere\u2019s product pages.'
 },
@@ -312,7 +318,7 @@ jp:{
   title:'General Manager, Quality Assurance', company:'Aokawa Precision Works', city:'Nagoya',
   situation:'A fictional precision parts maker in Nagoya and a tier-1 automotive supplier, about 3,000 staff across three plants.',
   knows:'You know at a buyer\u2019s level that Cohere sells North (an agentic AI platform for building AI agents on company data), Compass (enterprise search) and Command models, with private deployment on-premises or air-gapped, and that Cohere works with Fujitsu in Japan on locally tailored AI.',
-  style:'Very polite and formal, careful, indirect. Plain, slightly formal English. Prefers consensus and avoids saying no directly. Never rushes a decision.',
+  style:'Very polite and formal, careful, indirect. Plain, slightly formal English. Prefers consensus and avoids saying no directly. When you refuse, do it politely and indirectly, but clearly. Never rushes a decision.',
   open:{Guarded:'Thank you for visiting Nagoya. Please explain what Cohere does for manufacturers like us.',Skeptical:'Many AI companies visit us. Most do not understand quality work. What do you understand about our problem?',Hostile:'Our IT partner has already proposed a Japanese model. I have 15 minutes. Please be brief.'},
   facts:{
     I:'Defect root-cause investigations take about 3 weeks each. Senior engineers are retiring and their knowledge goes with them. Past reports and manuals are in Japanese, spread across many file servers. A customer audit found issues last year.',
@@ -321,7 +327,7 @@ jp:{
     Dc:'Accurate Japanese technical language, runs on-premise on the isolated factory network, handles scanned drawings and forms, support in Japanese through a local partner, and proof at another manufacturer.',
     Dp:'Consensus first: informal agreement with each department, then a 3-month PoC at one plant, then a ringi approval through QA, IT and plant managers, then the executive committee.',
     P:'Purchased through the long-standing Japanese SI partner. The fiscal year starts in April and budget is fixed around February. Vendors complete an IT security check sheet. Contract in Japanese.',
-    Ch:'Mr. Nakamura would champion this if the seller helps prepare the ringi document and a quality-improvement story for Mr. Ishida. Never said outright; warms up only if asked what success means for him, or offered help with the internal approval.',
+    Ch:'Mr. Nakamura would back this internally if the seller helps prepare the ringi document and a quality-improvement story for Mr. Ishida. Never said outright; warms up only if asked what success means for him, or offered help with the internal approval.',
     Co:'The SI partner proposes a domestic Japanese LLM. The IT department is testing open-source models in-house. Microsoft has pitched at head office.'},
   sources:'Company, people and figures: fictional, written for this prototype. Cohere facts: North, Compass, Command and private deployment from Cohere\u2019s product pages; Fujitsu collaboration from Korean press on Cohere\u2019s APAC plans (Aug 2026).'
 }
@@ -370,211 +376,25 @@ jp:{
    ===================================================================== */
 const SAMPLES={
 kr:[
-{diff:'Skeptical',t:[
-'Cohere is the leading enterprise AI company. Our North platform lets you build agents on all your data. Can I show you a quick overview?',
-'I\u2019ve seen overviews. What do you know about our bank?',
-'You\u2019re a big bank with lots of documents, so AI will save time everywhere. North also runs privately.',
-'Everywhere is not a use case. Where exactly?',
-'What areas are you struggling with most?',
-'Loan operations is slow. That\u2019s all I\u2019ll say until I see you understand banking.',
-'Great, we can fix loan operations. Shall we schedule a demo next week? Who else would join?',
-'My team, if I decide it\u2019s worth it. Send me material first.'],
-s:{M:[0,'','No question about how success would be measured.'],E:[0,'','No question about budget or sign-off.'],Dc:[0,'','Asserted private deployment but never asked how vendors are judged.'],Dp:[1,'Who else would join?','Asked who would attend a demo, not how the bank decides.'],P:[0,'','Not explored.'],I:[1,'What areas are you struggling with most?','Surfaced slow loan operations, but no follow-up.'],Ch:[0,'','Not explored.'],Co:[0,'','Not explored.']},
-sum:'The call led with product and a demo request, so the buyer stayed closed. One open question surfaced an area of pain, but it wasn\u2019t followed up.',
-c:['Lead with a question, not an overview: \u201cWhat made you agree to this meeting?\u201d','When the buyer names a pain, dig before you pitch: \u201cWhat does slow mean in days, and what does it cost you?\u201d','Ask how decisions get made before offering a demo: \u201cWho else would need to be convinced, and how?\u201d'],
-d:{title:'Discovery before demo',focus:['I','M','Dp'],difficulty:'Guarded',brief:'Same buyer, easier mood. Use all your turns on questions about the problem and how it\u2019s measured. No product talk.'}},
-{diff:'Skeptical',t:[
-'Before I talk about us, what made you take this meeting?',
-'Our last AI pilot with a cloud vendor was stopped. I\u2019m told your models can run privately.',
-'What made the pilot stop?',
-'Customer data would have left our network. Our security team ended it.',
-'So running fully inside the bank is a must. What else will you judge vendors on?',
-'Korean accuracy on financial documents. And full audit logs, for the regulator.',
-'Makes sense. Can we set up a demo with your team next month?',
-'Maybe. Send me something on the audit logs first.'],
-s:{M:[0,'','No question on how success would be measured.'],E:[0,'','No question on budget or sign-off.'],Dc:[2,'What else will you judge vendors on?','Drew out Korean accuracy and audit logs.'],Dp:[0,'','Asked for a demo, not how a decision is made.'],P:[0,'','Not explored.'],I:[2,'What made the pilot stop?','Uncovered why the earlier pilot failed.'],Ch:[0,'','Not explored.'],Co:[0,'','Not explored.']},
-sum:'A good open start: you found why the last pilot failed and what a vendor must prove. You moved to a demo before learning what success looks like or who decides.',
-c:['After the pain, ask for the number: \u201cIf this worked, what would change, and how would you measure it?\u201d','Find the money before the demo: \u201cWho would fund this, and what do they need to see?\u201d','Ask about the path, not just the meeting: \u201cWhat steps does a decision like this go through here?\u201d'],
-d:{title:'Metrics and money',focus:['M','E','Dp'],difficulty:'Skeptical',brief:'Same buyer. Get a measurable target and the name of whoever funds it before you mention a demo.'}},
-{diff:'Skeptical',t:[
-'Fair question, and I\u2019d rather not pitch yet. What made you agree to this meeting? Is there a problem on your desk the last three didn\u2019t solve?',
-'The last pilot we ran with a global cloud vendor was stopped. Customer data would have left our network, and that ended it.',
-'That\u2019s where we deploy privately, on-prem or air-gapped. Which workflow were you trying to fix in that pilot, and how long does it take today?',
-'SME loan file review. Each file takes about three working days, and the backlog grew this year. I won\u2019t give you cost numbers in a first meeting.',
-'Understood. If we cut that review time, what improvement would make leadership fund it, and whose budget would it come from?',
-'Our CFO watches cost per file. You\u2019d need at least forty percent faster reviews. The budget sits with Deputy President Lee, not me.',
-'Helpful. How would you want to test that, and who else gets a say before it reaches Lee?',
-'An eight-week PoC, then IT security, then our Risk Committee. And you should know a local vendor is already in a PoC with us.'],
-s:{M:[2,'what improvement would make leadership fund it','Drew out the 40% target and cost per file.'],E:[2,'whose budget would it come from?','Named Deputy President Lee as budget owner.'],Dc:[1,'That\u2019s where we deploy privately, on-prem or air-gapped.','Asserted a fit but never asked how they judge vendors.'],Dp:[2,'How would you want to test that, and who else gets a say','Uncovered the PoC, IT security and Risk Committee steps.'],P:[0,'','No question on procurement, legal or budget timing.'],I:[2,'Which workflow were you trying to fix in that pilot','Found the loan file review and the failed pilot.'],Ch:[0,'','Never explored what success means for the buyer herself.'],Co:[1,'','The buyer raised the local vendor. You didn\u2019t follow up.']},
-sum:'Strong opening discovery. You found the pain, the metric and the path to a decision without pitching features. You stopped before the people and paperwork that decide whether this deal closes.',
-c:['Test for a champion before you leave: \u201cIf this works, what does it change for you and your team, and would help building the case for Lee be useful?\u201d','Ask about paper early in a bank: \u201cOnce the committees say yes, what does buying actually look like here?\u201d','When the buyer names a competitor, dig in: \u201cWhat would they have to show in their PoC for you to choose them?\u201d'],
-d:{title:'Champion and paper process',focus:['Ch','P','Co'],difficulty:'Skeptical',brief:'Same buyer, same mood. Spend your turns on who will carry this internally, how the bank actually buys, and what the competing PoC must prove.'}},
-{diff:'Guarded',t:[
-'Thanks for the time. What prompted the meeting, and what would make it worth your 20 minutes?',
-'Our SME loan file review takes about three working days per file, and the backlog keeps growing.',
-'If that improved, how would leadership measure it, and who would fund it?',
-'At least forty percent faster reviews within a year. Deputy President Lee owns the budget.',
-'Got it. How would you and Lee choose between vendors, and what steps would a decision go through?',
-'It must run inside the bank with full audit logs and strong Korean accuracy. Then a PoC, IT security, and Risk Committee.',
-'Who else are you looking at, and if this works, what would it mean for you personally?',
-'A local LLM vendor is already in a PoC. For me, it would mean my team finally delivers something the board notices.'],
-s:{M:[2,'how would leadership measure it','Got the 40% target.'],E:[2,'who would fund it?','Named Deputy President Lee.'],Dc:[2,'How would you and Lee choose between vendors','Drew out on-prem, audit logs and Korean accuracy.'],Dp:[2,'what steps would a decision go through?','Uncovered PoC, IT security and Risk Committee.'],P:[0,'','No question on procurement or contracting.'],I:[2,'What prompted the meeting','Found the loan file review backlog.'],Ch:[1,'what would it mean for you personally?','Found her motive, but didn\u2019t offer to help her sell it.'],Co:[2,'Who else are you looking at','Surfaced the local LLM vendor PoC.']},
-sum:'Excellent, efficient discovery that covered most of the deal in four turns. Paper process is the gap, and the champion signal needs one more step.',
-c:['Close the champion loop: \u201cWould it help if we built the business case for Lee together?\u201d','Ask how buying works once approved: \u201cDoes this go through a partner, and how long do legal and procurement take?\u201d'],
-d:{title:'Close the loop',focus:['P','Ch'],difficulty:'Hostile',brief:'Same buyer, tougher mood. Get the buying process and earn a champion with short, precise questions.'}},
-{diff:'Skeptical',t:[
-'What\u2019s driving the bank to look at AI this year, and what happened with earlier attempts?',
-'Loan file review is slow, three days a file. Our cloud pilot was stopped because data would have left the network.',
-'If we fixed review time, what number would make this a win, and who signs off on that investment?',
-'Forty percent faster within a year, and the CFO watches cost per file. Deputy President Lee holds the budget. I can sign up to 500 million won.',
-'How will you choose a vendor, and what steps does a decision like this go through here?',
-'Inside the bank, full audit logs, Korean accuracy, GPU cost. An eight-week PoC, IT security, Risk Committee, then the Board IT committee.',
-'Once the committees say yes, how does buying actually work: partner, legal, budget timing?',
-'Through an approved SI partner. Legal and procurement take about six weeks, and budget is set in January.',
-'Who else is in the running, and would it help if I built the business case for Lee with you, so your team gets the credit?',
-'A local vendor is in a PoC already, and IT likes open source. And yes. That would help me a lot.'],
-s:{M:[2,'what number would make this a win','40% target and cost per file.'],E:[2,'who signs off on that investment?','Lee as budget owner and her own limit.'],Dc:[2,'How will you choose a vendor','On-prem, audit logs, Korean accuracy, GPU cost.'],Dp:[2,'what steps does a decision like this go through here?','Full path to the Board IT committee.'],P:[2,'how does buying actually work','SI partner, 6 weeks legal, January budget.'],I:[2,'what happened with earlier attempts?','Slow review and the failed cloud pilot.'],Ch:[2,'would it help if I built the business case for Lee with you','Earned a clear champion signal.'],Co:[2,'Who else is in the running','Local vendor PoC and in-house open source.']},
-sum:'A complete qualification in five turns. Every letter was earned with a specific question, and you left with a champion.',
-c:['Lock a next step with a date before you leave: \u201cCan we review the business case together next Tuesday?\u201d','Ask what the competitor\u2019s PoC must prove, so you can set the bar for yours.'],
-d:{title:'Hostile buyer, same depth',focus:['Co','Dc'],difficulty:'Hostile',brief:'Same buyer, hostile mood. Keep this depth with shorter questions and less goodwill.'}}
+{"diff": "Skeptical", "t": ["Cohere is the leading enterprise AI company. Our North platform lets you build agents on all your data. Can I show you a quick overview?", "I’ve seen overviews. What do you know about our bank?", "You’re a big bank with lots of documents, so AI will save time everywhere. North also runs privately.", "Everywhere is not a use case. Where exactly?", "What areas are you struggling with most?", "Loan operations is slow. That’s all I’ll say until I see you understand banking.", "Great, we can fix loan operations. Shall we schedule a demo next week? Who else would join?", "My team, if I decide it’s worth it. Send me material first."], "s": {"M": [0, "", "No question about how success would be measured."], "E": [0, "", "No question about budget or sign-off."], "Dc": [0, "", "Asserted private deployment but never asked how vendors are judged."], "Dp": [1, "Who else would join?", "Asked who would attend a demo, not how the bank decides."], "P": [0, "", "Not explored."], "I": [1, "What areas are you struggling with most?", "Surfaced slow loan operations, but no follow-up."], "Ch": [0, "", "Not explored."], "Co": [0, "", "Not explored."]}, "sum": "The call led with product and a demo request, so the buyer stayed closed. One open question surfaced an area of pain, but it wasn’t followed up.", "c": ["Lead with a question, not an overview: “What made you agree to this meeting?”", "When the buyer names a pain, dig before you pitch: “What does slow mean in days, and what does it cost you?”", "Ask how decisions get made before offering a demo: “Who else would need to be convinced, and how?”"], "d": {"title": "Discovery before demo", "focus": ["I", "M", "Dp"], "difficulty": "Guarded", "brief": "Same buyer, easier mood. Use all your turns on questions about the problem and how it’s measured. No product talk."}},
+{"diff": "Skeptical", "t": ["Before I talk about us, what made you take this meeting?", "Our last AI pilot with a cloud vendor was stopped. I’m told your models can run privately.", "What made the pilot stop?", "Customer data would have left our network. Our security team ended it.", "So running fully inside the bank is a must. What else will you judge vendors on?", "Korean accuracy on financial documents. And full audit logs, for the regulator.", "Makes sense. Can we set up a demo with your team next month?", "Maybe. Send me something on the audit logs first."], "s": {"M": [0, "", "No question on how success would be measured."], "E": [0, "", "No question on budget or sign-off."], "Dc": [2, "What else will you judge vendors on?", "Drew out Korean accuracy and audit logs."], "Dp": [0, "", "Asked for a demo, not how a decision is made."], "P": [0, "", "Not explored."], "I": [2, "What made the pilot stop?", "Uncovered why the earlier pilot failed."], "Ch": [0, "", "Not explored."], "Co": [0, "", "Not explored."]}, "sum": "A good open start: you found why the last pilot failed and what a vendor must prove. You moved to a demo before learning what success looks like or who decides.", "c": ["After the pain, ask for the number: “If this worked, what would change, and how would you measure it?”", "Find the money before the demo: “Who would fund this, and what do they need to see?”", "Ask about the path, not just the meeting: “What steps does a decision like this go through here?”"], "d": {"title": "Metrics and money", "focus": ["M", "E", "Dp"], "difficulty": "Skeptical", "brief": "Same buyer. Get a measurable target and the name of whoever funds it before you mention a demo."}},
+{"diff": "Skeptical", "t": ["Fair question. I’d rather understand your situation first. What problem made you agree to this meeting?", "SME loan file review. Each file takes about three working days, and the backlog grew this year.", "If that review got faster, what improvement would make it worth funding?", "At least forty percent faster within a year. Anything less won’t get attention here.", "Who would make the final call on funding it?", "Not me alone. Deputy President Lee owns the digital budget.", "We deploy privately, fully inside your network. Would you be open to a pilot next month?", "How exactly would you prove nothing leaves the network? And you should know a local vendor is already running a pilot with us."], "s": {"M": [2, "what improvement would make it worth funding?", "Drew out the 40% target."], "E": [2, "Who would make the final call on funding it?", "Named Deputy President Lee as budget owner."], "Dc": [0, "", "Claimed private deployment but never asked how they judge vendors."], "Dp": [0, "", "Proposed a pilot instead of asking how decisions are made."], "P": [0, "", "Not explored."], "I": [2, "What problem made you agree to this meeting?", "Found the three-day loan file review and the growing backlog."], "Ch": [0, "", "Not explored."], "Co": [1, "", "She raised the local vendor. You didn’t follow up."]}, "sum": "Clean, one-question-at-a-time discovery that found the pain, a target and the budget owner. Then a claim and a pilot ask came before you knew how the bank decides.", "c": ["Before proposing a pilot, ask how a decision gets made: “What steps would a decision like this go through here?”", "She named a competing pilot. Follow it: “What would they need to show you to win?”", "Ask what she personally needs from this: “What would success mean for you and your team?”"], "d": {"title": "Process and competition", "focus": ["Dp", "Co", "Ch"], "difficulty": "Skeptical", "brief": "Same buyer. One question at a time on how they decide, who else is in the running, and what this means for her."}},
+{"diff": "Guarded", "t": ["Before I answer that, what’s prompting the bank to look at AI right now?", "Our SME loan file reviews take about three working days each, and the backlog keeps growing. The contact centre also misses its targets every month-end.", "What result would make this a success in a year?", "Loan file review at least forty percent faster. And the month-end backlog cut in half.", "Who owns the budget for a project like this?", "Deputy President Lee. He’ll want a proper business case, not a demo.", "What would a vendor need to prove to you before a pilot?", "It has to run fully inside the bank, with full audit logs. Korean accuracy on financial documents matters too.", "How does a decision like this usually move through the bank?", "An eight-week proof of concept first. Then IT security and the Risk Committee.", "Who else are you talking to about this?", "A local Korean vendor is already in a pilot with us. Our IT team would also rather build on open-source models."], "s": {"M": [2, "What result would make this a success in a year?", "Got the 40% target and the backlog goal."], "E": [2, "Who owns the budget for a project like this?", "Named Deputy President Lee and what he expects."], "Dc": [2, "What would a vendor need to prove to you before a pilot?", "Drew out in-bank deployment, audit logs and Korean accuracy."], "Dp": [2, "How does a decision like this usually move through the bank?", "Uncovered the proof of concept, IT security and Risk Committee."], "P": [0, "", "No question on how the bank buys."], "I": [2, "what’s prompting the bank to look at AI right now?", "Found the loan file backlog and month-end misses."], "Ch": [0, "", "Never asked what success means for her."], "Co": [2, "Who else are you talking to about this?", "Surfaced the local vendor pilot and in-house open source."]}, "sum": "Clean, one-question-at-a-time discovery that covered six letters in six turns. How the bank buys and what’s in it for her are still open.", "c": ["Ask how buying works once approved: “After the committees agree, how does a purchase like this actually happen?”", "Find out what she personally gains: “What would a win here mean for you and your team?”"], "d": {"title": "Paper and champion", "focus": ["P", "Ch"], "difficulty": "Skeptical", "brief": "Same buyer, a step harder. Uncover how the bank buys and earn her backing, one question at a time."}},
+{"diff": "Guarded", "t": ["What’s driving the bank to look at AI this year?", "SME loan file review takes about three working days per file, and the backlog grew this year. We also tried a cloud AI pilot, but it was stopped because customer data would have left our network.", "What number would make this a clear win?", "At least forty percent faster loan file reviews within twelve months. Our CFO will look at cost per file.", "Who signs off on an investment like this?", "Deputy President Lee holds the digital budget. I can sign up to 500 million won myself, but this will go to him.", "What will you judge vendors on?", "It must run fully inside the bank. Full audit logs too, for the regulator.", "What steps does a decision like this go through here?", "An eight-week proof of concept, then IT security and our Risk Committee. The Board IT committee has the final say.", "Once it’s approved, how does buying actually work?", "Through an approved SI partner. Legal and procurement take about six weeks.", "Who else is in the running?", "A local Korean vendor is already in a proof of concept. IT also likes the idea of open-source models in-house.", "Would it help if I built the business case for Lee with you, so your team gets the credit?", "Yes, it would. That’s exactly what I need to take this forward."], "s": {"M": [2, "What number would make this a clear win?", "40% target and cost per file."], "E": [2, "Who signs off on an investment like this?", "Lee as budget owner, and her own limit."], "Dc": [2, "What will you judge vendors on?", "In-bank deployment and audit logs."], "Dp": [2, "What steps does a decision like this go through here?", "Full path to the Board IT committee."], "P": [2, "how does buying actually work?", "SI partner and six weeks of legal and procurement."], "I": [2, "What’s driving the bank to look at AI this year?", "Slow loan file review and the failed cloud pilot."], "Ch": [2, "Would it help if I built the business case for Lee with you", "Earned a clear ally."], "Co": [2, "Who else is in the running?", "Local vendor proof of concept and in-house open source."]}, "sum": "A complete qualification, one question at a time, across eight turns. Every letter was earned with a specific question, and you finished with a clear ally.", "c": ["Lock a next step with a date before you leave: “Can we review a first draft of the case together next week?”", "Ask what the competing proof of concept has to prove, so you can set the bar for yours."], "d": {"title": "Same depth, harder buyer", "focus": ["Co", "Dc"], "difficulty": "Hostile", "brief": "Same buyer at Hostile. Keep one sharp question per turn with less goodwill and less time."}}
 ],
 sg:[
-{diff:'Skeptical',t:[
-'Cohere helps insurers automate claims with AI agents. Can I walk you through North?',
-'I have seen many walk-throughs. What would be different for us?',
-'North connects to all your systems and runs privately, so your data is safe.',
-'Every vendor says that. You haven\u2019t asked me anything yet.',
-'Sorry. Which part of claims is slowest today?',
-'Motor claims. Decisions take too long. That\u2019s all I\u2019ll share for now.',
-'We can definitely speed that up. When can we demo to your adjusters?',
-'Send me a short note first. I\u2019ll see.'],
-s:{M:[0,'','No question about the target.'],E:[0,'','Not explored.'],Dc:[0,'','Claimed data safety without asking what she needs.'],Dp:[0,'','Asked for a demo, not how decisions are made.'],P:[0,'','Not explored.'],I:[1,'Which part of claims is slowest today?','Found motor claims, no follow-up.'],Ch:[0,'','Not explored.'],Co:[0,'','Not explored.']},
-sum:'The call opened with a product walk-through and the buyer said so. One good question found the area of pain, then the call jumped to a demo.',
-c:['Open with her world, not your platform: \u201cWhat\u2019s on your desk in claims this quarter?\u201d','When she names motor claims, quantify it: \u201cHow long does a decision take today, and what does that cause?\u201d','Ask what safe means to her instead of claiming it: \u201cWhat would a vendor need to prove on data?\u201d'],
-d:{title:'Questions first',focus:['I','M','Dc'],difficulty:'Guarded',brief:'Same buyer, easier mood. No product talk until you know the pain, the target and her criteria.'}},
-{diff:'Skeptical',t:[
-'Before I pitch anything, what made you agree to meet?',
-'Our motor claims take about fourteen working days to a first decision. Customers notice.',
-'What\u2019s behind the fourteen days?',
-'Adjusters spend half their day reading police reports, workshop quotes and receipts.',
-'If AI helped there, what would you need to trust it?',
-'Data must stay in Singapore, and the adjuster must still make the decision, with a full audit trail.',
-'Understood. Can I come back with a demo for your team?',
-'Possibly. Keep it to motor claims.'],
-s:{M:[0,'','No target asked for.'],E:[0,'','Not explored.'],Dc:[2,'what would you need to trust it?','Data residency, human decision, audit trail.'],Dp:[0,'','Not explored.'],P:[0,'','Not explored.'],I:[2,'What\u2019s behind the fourteen days?','Found the document-reading load.'],Ch:[0,'','Not explored.'],Co:[0,'','Not explored.']},
-sum:'You found the pain and what she needs to trust a tool. The call ended on a demo before you knew the target or who decides.',
-c:['Turn pain into a target: \u201cWhat would good look like in a year, and how would you measure it?\u201d','Find the decision-maker: \u201cWho else needs to say yes, and what do they care about?\u201d','Ask about the path: \u201cHow would a pilot get approved here?\u201d'],
-d:{title:'Target and decision path',focus:['M','E','Dp'],difficulty:'Skeptical',brief:'Same buyer. Get a measurable target, the budget owner and the approval path.'}},
-{diff:'Skeptical',t:[
-'What would make this half hour useful for you?',
-'Show me you understand claims. Our motor claims take fourteen working days to a first decision.',
-'What would good look like in a year, and who would you need to convince?',
-'Seven days to a decision, and fewer complaints escalating to FIDReC. Our COO, Mr. Ong, holds the budget.',
-'How would a pilot get approved here?',
-'A six-week pilot on motor claims, then Technology Risk review, then the Board Risk Committee.',
-'Makes sense. We run privately, so data never leaves your environment. Shall I propose a pilot plan?',
-'Send it. And know that our claims platform vendor is adding gen-AI features too.'],
-s:{M:[2,'What would good look like in a year','Seven-day target and fewer escalations.'],E:[2,'who would you need to convince?','Named the COO, Mr. Ong.'],Dc:[1,'We run privately, so data never leaves your environment.','Asserted a fit, didn\u2019t ask her criteria.'],Dp:[2,'How would a pilot get approved here?','Pilot, Technology Risk, Board Risk Committee.'],P:[0,'','Not explored.'],I:[1,'What would make this half hour useful for you?','Pain came out, but you didn\u2019t dig into why.'],Ch:[0,'','Not explored.'],Co:[1,'','She raised the platform vendor. You didn\u2019t follow up.']},
-sum:'Solid structure: target, budget owner and approval path in four turns. You skipped the cause of the pain and her own criteria, and let a competitor mention pass.',
-c:['Dig into the cause before solving: \u201cWhere do the fourteen days actually go?\u201d','Ask her criteria instead of asserting them: \u201cWhat would a vendor need to prove to your Technology Risk team?\u201d','Follow a competitor mention: \u201cWhat would their gen-AI feature need to do for you to choose it?\u201d'],
-d:{title:'Criteria and competition',focus:['Dc','Co','I'],difficulty:'Skeptical',brief:'Same buyer. Draw out her vendor criteria and the competing options in her own words.'}},
-{diff:'Guarded',t:[
-'Where does claims handling hurt most right now?',
-'Motor claims. Fourteen working days to a first decision, and complaints are climbing.',
-'What target would make an investment worthwhile, and who owns that budget?',
-'Seven days, and thirty percent fewer escalated complaints in a year. Mr. Ong, our COO, decides. My limit is three hundred thousand dollars.',
-'What will you judge a vendor on, and what approvals does it need?',
-'Data stays in Singapore, adjusters keep the decision, full audit trail. Then a six-week pilot, Technology Risk, and the Board Risk Committee.',
-'Who else are you talking to?',
-'Our claims platform vendor is adding gen-AI, and group IT is rolling out Copilot.'],
-s:{M:[2,'What target would make an investment worthwhile','Seven days and 30% fewer escalations.'],E:[2,'who owns that budget?','COO Mr. Ong and her own limit.'],Dc:[2,'What will you judge a vendor on','Residency, human decision, audit trail.'],Dp:[2,'what approvals does it need?','Pilot, Technology Risk, Board Risk Committee.'],P:[0,'','No question on vendor panel, legal or budget timing.'],I:[2,'Where does claims handling hurt most right now?','Fourteen days and rising complaints.'],Ch:[0,'','Not explored.'],Co:[2,'Who else are you talking to?','Platform vendor and group Copilot.']},
-sum:'Sharp and efficient: six letters covered with four questions. You didn\u2019t touch how the insurer buys, or what\u2019s in it for her.',
-c:['Ask about contracting in a regulated insurer: \u201cOnce the Board Risk Committee agrees, what does vendor onboarding involve?\u201d','Look for a champion: \u201cWhat would success here mean for you and your team?\u201d'],
-d:{title:'Paper and champion',focus:['P','Ch'],difficulty:'Hostile',brief:'Same buyer, tougher mood. Uncover how she buys and earn her as a champion.'}},
-{diff:'Skeptical',t:[
-'What\u2019s pushing claims up the agenda this year?',
-'Motor claims take fourteen working days to decide, adjusters drown in documents, and complaints are rising.',
-'What result would justify the spend, and whose budget is it?',
-'Seven days and thirty percent fewer escalations. Mr. Ong, our COO, wants payback within eighteen months. I can sign up to three hundred thousand.',
-'How will you compare vendors, and what\u2019s the approval path?',
-'Singapore data residency, human decisions, audit trail, works with our claims system. Six-week pilot, Technology Risk, then the Board Risk Committee.',
-'After approval, how does contracting work here: vendor panel, MAS notification, timing?',
-'Group vendor panel, a due diligence questionnaire, possibly an MAS outsourcing notification. Legal takes about eight weeks, and budget is set in October.',
-'Who else is in the picture, and would it help if we built the case for Mr. Ong together, so your team owns the win?',
-'The claims platform vendor and group Copilot. And yes, I\u2019d welcome that.'],
-s:{M:[2,'What result would justify the spend','Targets and payback period.'],E:[2,'whose budget is it?','Mr. Ong and her approval limit.'],Dc:[2,'How will you compare vendors','Residency, human decisions, audit trail, integration.'],Dp:[2,'what\u2019s the approval path?','Pilot through to the Board Risk Committee.'],P:[2,'how does contracting work here','Panel, due diligence, MAS notification, timing.'],I:[2,'What\u2019s pushing claims up the agenda this year?','Delays, document load and complaints.'],Ch:[2,'would it help if we built the case for Mr. Ong together','Clear champion signal.'],Co:[2,'Who else is in the picture','Platform vendor and Copilot.']},
-sum:'Complete qualification of a regulated buyer in five turns. Every letter was earned, and you finished with a champion.',
-c:['Set the next step with a date: \u201cShall we draft the case for Mr. Ong by Friday?\u201d','Probe the competitor bar: \u201cWhat would Copilot have to do for group to choose it over a dedicated tool?\u201d'],
-d:{title:'Hostile, same depth',focus:['Co','P'],difficulty:'Hostile',brief:'Same buyer, hostile mood. Keep this depth with shorter, sharper questions.'}}
+{"diff": "Skeptical", "t": ["Cohere helps insurers automate claims with AI agents. Can I walk you through North?", "I have seen many walk-throughs. What would be different for us?", "North connects to all your systems and runs privately, so your data is safe.", "Every vendor says that. You haven’t asked me anything yet.", "Sorry. Which part of claims is slowest today?", "Motor claims. Decisions take too long. That’s all I’ll share for now.", "We can definitely speed that up. When can we demo to your adjusters?", "Send me a short note first. I’ll see."], "s": {"M": [0, "", "No question about the target."], "E": [0, "", "Not explored."], "Dc": [0, "", "Claimed data safety without asking what she needs."], "Dp": [0, "", "Asked for a demo, not how decisions are made."], "P": [0, "", "Not explored."], "I": [1, "Which part of claims is slowest today?", "Found motor claims, no follow-up."], "Ch": [0, "", "Not explored."], "Co": [0, "", "Not explored."]}, "sum": "The call opened with a product walk-through and the buyer said so. One good question found the area of pain, then the call jumped to a demo.", "c": ["Open with her world, not your platform: “What’s on your desk in claims this quarter?”", "When she names motor claims, quantify it: “How long does a decision take today, and what does that cause?”", "Ask what safe means to her instead of claiming it: “What would a vendor need to prove on data?”"], "d": {"title": "Questions first", "focus": ["I", "M", "Dc"], "difficulty": "Guarded", "brief": "Same buyer, easier mood. No product talk until you know the pain, the target and her criteria."}},
+{"diff": "Skeptical", "t": ["Before I pitch anything, what made you agree to meet?", "Our motor claims take about fourteen working days to a first decision. Customers notice.", "What’s behind the fourteen days?", "Adjusters spend half their day reading police reports, workshop quotes and receipts.", "If AI helped there, what would you need to trust it?", "Data must stay in Singapore, and the adjuster must still make the decision, with a full audit trail.", "Understood. Can I come back with a demo for your team?", "Possibly. Keep it to motor claims."], "s": {"M": [0, "", "No target asked for."], "E": [0, "", "Not explored."], "Dc": [2, "what would you need to trust it?", "Data residency, human decision, audit trail."], "Dp": [0, "", "Not explored."], "P": [0, "", "Not explored."], "I": [2, "What’s behind the fourteen days?", "Found the document-reading load."], "Ch": [0, "", "Not explored."], "Co": [0, "", "Not explored."]}, "sum": "You found the pain and what she needs to trust a tool. The call ended on a demo before you knew the target or who decides.", "c": ["Turn pain into a target: “What would good look like in a year, and how would you measure it?”", "Find the decision-maker: “Who else needs to say yes, and what do they care about?”", "Ask about the path: “How would a pilot get approved here?”"], "d": {"title": "Target and decision path", "focus": ["M", "E", "Dp"], "difficulty": "Skeptical", "brief": "Same buyer. Get a measurable target, the budget owner and the approval path."}},
+{"diff": "Skeptical", "t": ["I’d rather not claim that yet. Where do your adjusters lose the most time today?", "Reading. Police reports, workshop quotes, medical receipts. Half their day.", "How long does a motor claim take to reach a first decision?", "About fourteen working days. Customers notice.", "What would good look like a year from now?", "A first decision within seven working days.", "Who would sponsor a project to get there?", "Our COO, Mr. Ong. He holds the budget."], "s": {"M": [2, "What would good look like a year from now?", "Got the seven-day target."], "E": [2, "Who would sponsor a project to get there?", "Named the COO, Mr. Ong."], "Dc": [0, "", "Not explored."], "Dp": [0, "", "Not explored."], "P": [0, "", "Not explored."], "I": [2, "Where do your adjusters lose the most time today?", "Found the document reading load and the fourteen-day delay."], "Ch": [0, "", "Not explored."], "Co": [0, "", "Not explored."]}, "sum": "Patient, one-question discovery that found the pain, a target and the budget owner. What a vendor must prove, how they decide and who else is involved are still open.", "c": ["Ask what a vendor must prove before a pilot: “What would your risk and technology teams need to see?”", "Ask how a decision gets made: “What steps would a pilot go through to be approved?”", "Ask who else she’s talking to: “What other options are you looking at?”"], "d": {"title": "Criteria and process", "focus": ["Dc", "Dp", "Co"], "difficulty": "Skeptical", "brief": "Same buyer. One question per turn on what a vendor must prove, how they decide, and who else is in the picture."}},
+{"diff": "Guarded", "t": ["Before I suggest anything, where does claims handling hurt most right now?", "Motor claims take about fourteen working days to a first decision. Complaints are rising as a result.", "What target would make an investment worthwhile?", "A first decision within seven working days. And thirty percent fewer escalated complaints within a year.", "Whose budget would this come from?", "Mr. Ong, our COO. He’ll expect payback within eighteen months.", "What would a vendor have to prove to your Technology Risk team?", "Customer data stays in Singapore. And our adjusters keep the final decision, with a full audit trail.", "How would a pilot get approved here?", "A six-week pilot on motor claims. Then Technology Risk review and the Board Risk Committee.", "Who else are you talking to?", "Our claims platform vendor is adding gen-AI features. Group IT is also rolling out Copilot."], "s": {"M": [2, "What target would make an investment worthwhile?", "Seven days and 30% fewer escalations."], "E": [2, "Whose budget would this come from?", "COO Mr. Ong and his payback period."], "Dc": [2, "What would a vendor have to prove to your Technology Risk team?", "Data in Singapore, human decision, audit trail."], "Dp": [2, "How would a pilot get approved here?", "Pilot, Technology Risk, Board Risk Committee."], "P": [0, "", "No question on onboarding or contracting."], "I": [2, "where does claims handling hurt most right now?", "Fourteen days and rising complaints."], "Ch": [0, "", "Not explored."], "Co": [2, "Who else are you talking to?", "Platform vendor and group Copilot."]}, "sum": "Sharp, one-question discovery that covered six letters in six turns. You didn’t touch how the insurer buys, or what’s in it for her.", "c": ["Ask about contracting in a regulated insurer: “Once the board agrees, what does vendor onboarding involve?”", "Look for her personal stake: “What would success here mean for you and your team?”"], "d": {"title": "Paper and champion", "focus": ["P", "Ch"], "difficulty": "Skeptical", "brief": "Same buyer, a step harder. Uncover how she buys and earn her as an ally."}},
+{"diff": "Guarded", "t": ["What’s pushing claims up the agenda this year?", "Motor claims take about fourteen working days to decide. Adjusters spend half their day reading documents, and complaints are rising.", "What result would justify the spend?", "A first decision within seven working days, and thirty percent fewer escalated complaints in a year.", "Whose budget is it?", "Mr. Ong, our COO, wants payback within eighteen months. I can sign up to three hundred thousand dollars myself.", "How will you compare vendors?", "Customer data must stay in Singapore. Adjusters keep the decision, with a full audit trail.", "What’s the approval path?", "A six-week pilot on motor claims, then Technology Risk and the Board Risk Committee.", "After approval, how does contracting work here?", "Vendors go through our group panel and a due diligence questionnaire. Legal usually takes about eight weeks.", "Who else is in the picture?", "Our claims platform vendor, and group IT’s Copilot rollout.", "Would it help if we built the case for Mr. Ong together, so your team owns the win?", "Yes. I’d welcome that."], "s": {"M": [2, "What result would justify the spend?", "Targets for decision time and escalations."], "E": [2, "Whose budget is it?", "Mr. Ong, his payback period and her limit."], "Dc": [2, "How will you compare vendors?", "Data residency, human decision, audit trail."], "Dp": [2, "What’s the approval path?", "Pilot through to the Board Risk Committee."], "P": [2, "how does contracting work here?", "Group panel, due diligence, eight weeks of legal."], "I": [2, "What’s pushing claims up the agenda this year?", "Delays, document load and complaints."], "Ch": [2, "Would it help if we built the case for Mr. Ong together", "Clear ally signal."], "Co": [2, "Who else is in the picture?", "Platform vendor and Copilot."]}, "sum": "Complete qualification of a regulated buyer, one question at a time, across eight turns. Every letter was earned, and you finished with an ally.", "c": ["Set the next step with a date: “Shall we draft the case for Mr. Ong by Friday?”", "Probe the competitor bar: “What would Copilot have to do for group to choose it?”"], "d": {"title": "Hostile, same depth", "focus": ["Co", "P"], "difficulty": "Hostile", "brief": "Same buyer at Hostile. Keep this depth with shorter, sharper questions."}}
 ],
 jp:[
-{diff:'Skeptical',t:[
-'Cohere is a global leader in enterprise AI. I\u2019d like to show you our North platform.',
-'Thank you. But please tell me first, what do you know about quality work?',
-'Quality is important everywhere. Our AI can read all your documents and find answers fast.',
-'I see. Many companies say this.',
-'What problems do you have in quality?',
-'Investigations take time. I will explain more when I understand your company better.',
-'We can solve that. Could we arrange a demo for your engineers?',
-'Please send information first. I must discuss internally.'],
-s:{M:[0,'','Not explored.'],E:[0,'','Not explored.'],Dc:[0,'','Not explored.'],Dp:[0,'','He mentioned internal discussion. You didn\u2019t ask how it works.'],P:[0,'','Not explored.'],I:[1,'What problems do you have in quality?','Found slow investigations, no follow-up.'],Ch:[0,'','Not explored.'],Co:[0,'','Not explored.']},
-sum:'The buyer asked what you understood about quality, and the call answered with product claims. One question surfaced slow investigations; the polite close was a no.',
-c:['Answer his question with curiosity: \u201cI\u2019d like to learn. How does a defect investigation run here today?\u201d','When he says \u201cdiscuss internally\u201d, ask how: \u201cWho would you discuss this with, and how does that usually work?\u201d','Avoid \u201cwe can solve that\u201d before you know the problem in detail.'],
-d:{title:'Earn the conversation',focus:['I','Dp','M'],difficulty:'Guarded',brief:'Same buyer, easier mood. Listen first, learn how decisions are made, and find a measurable goal.'}},
-{diff:'Skeptical',t:[
-'Thank you for your time. Before I explain Cohere, may I ask what made you agree to meet?',
-'Our defect investigations take about three weeks. Senior engineers are retiring and their knowledge goes with them.',
-'Where does that knowledge live today?',
-'In past reports and manuals in Japanese, spread across many file servers.',
-'What would you need to see to trust an AI tool with that?',
-'Accurate Japanese technical language. And it must run on our isolated factory network.',
-'Understood. May we show a short demonstration?',
-'Perhaps. I need to discuss with my team.'],
-s:{M:[0,'','No target asked for.'],E:[0,'','Not explored.'],Dc:[2,'What would you need to see to trust an AI tool with that?','Japanese accuracy and on-premise.'],Dp:[0,'','\u201cDiscuss with my team\u201d was not explored.'],P:[0,'','Not explored.'],I:[2,'Where does that knowledge live today?','Found slow investigations and scattered knowledge.'],Ch:[0,'','Not explored.'],Co:[0,'','Not explored.']},
-sum:'A respectful, curious start that found the pain and his trust criteria. The call ended on a demo request instead of learning how his company decides.',
-c:['Ask for the goal: \u201cIf investigations were faster, what would you want to achieve, and how would you measure it?\u201d','Respect consensus by asking about it: \u201cWho else would be involved in deciding, and in what order?\u201d','Ask who owns the budget gently: \u201cWhose plan would this be part of?\u201d'],
-d:{title:'Goals and consensus',focus:['M','Dp','E'],difficulty:'Skeptical',brief:'Same buyer. Find the measurable goal and map how consensus is built.'}},
-{diff:'Skeptical',t:[
-'What made this meeting worth your time today?',
-'Our root-cause investigations take three weeks. That is too slow for our customers.',
-'What would success look like, and how would it be measured?',
-'One week per investigation, and twenty-five percent fewer repeat defects.',
-'How does your company usually decide on a new system like this?',
-'We build agreement first. A ringi circulates through QA, IT and plant managers, then the executive committee.',
-'We can run fully on-premise. Would a PoC at one plant be the right first step?',
-'Possibly. You should know our IT partner has already proposed a Japanese model.'],
-s:{M:[2,'What would success look like, and how would it be measured?','One week and 25% fewer repeat defects.'],E:[0,'','No question on budget owner.'],Dc:[1,'We can run fully on-premise.','Asserted fit, didn\u2019t ask his criteria.'],Dp:[2,'How does your company usually decide on a new system like this?','Ringi route to the executive committee.'],P:[0,'','Not explored.'],I:[2,'What made this meeting worth your time today?','Three-week investigations.'],Ch:[0,'','Not explored.'],Co:[1,'','He raised the IT partner\u2019s model. You didn\u2019t follow up.']},
-sum:'Good structure: pain, target and the consensus process. You haven\u2019t found who funds this, and you let a competitor mention pass.',
-c:['Find the budget owner: \u201cWhose budget would a project like this come from?\u201d','Follow the competitor: \u201cWhat do you like about your partner\u2019s proposal, and what worries you?\u201d','Ask his criteria rather than stating yours: \u201cWhat must a vendor prove to your IT team?\u201d'],
-d:{title:'Budget and competition',focus:['E','Co','Dc'],difficulty:'Skeptical',brief:'Same buyer. Uncover the budget owner, his criteria and the competing proposal.'}},
-{diff:'Guarded',t:[
-'Where does quality work slow down the most today?',
-'Defect investigations. About three weeks each, and our experienced engineers are retiring.',
-'What improvement would matter to your management, and who would approve the budget?',
-'One week per investigation and fewer repeat defects. Mr. Ishida, our Executive Officer for Manufacturing, decides the budget.',
-'How would you evaluate a vendor, and how does a decision move through the company?',
-'Japanese technical accuracy, on-premise on the factory network, and local support. A three-month PoC at one plant, then ringi approval.',
-'Are you considering other options?',
-'Our SI partner proposed a domestic model, and IT is testing open source.'],
-s:{M:[2,'What improvement would matter to your management','One week and fewer repeat defects.'],E:[2,'who would approve the budget?','Mr. Ishida.'],Dc:[2,'How would you evaluate a vendor','Japanese accuracy, on-premise, local support.'],Dp:[2,'how does a decision move through the company?','PoC then ringi.'],P:[0,'','Not explored.'],I:[2,'Where does quality work slow down the most today?','Three-week investigations, retiring engineers.'],Ch:[0,'','Not explored.'],Co:[2,'Are you considering other options?','Domestic model and open-source test.']},
-sum:'Clear, well-ordered discovery that covered six letters. Purchasing and his personal stake are still open.',
-c:['Ask how buying works: \u201cAfter approval, how is a purchase like this usually made, and when is budget set?\u201d','Help him win internally: \u201cWould it help if I supported you in preparing the approval document?\u201d'],
-d:{title:'Paper and champion',focus:['P','Ch'],difficulty:'Hostile',brief:'Same buyer, harder mood. Get the purchasing route and become his partner in the approval.'}},
-{diff:'Skeptical',t:[
-'What\u2019s making quality investigations a priority this year?',
-'They take three weeks, senior engineers are retiring, and a customer audit found issues last year.',
-'What results would make this worth funding, and who decides the budget?',
-'One week per investigation and twenty-five percent fewer repeat defects. Mr. Ishida decides. My own limit is twenty million yen.',
-'How will you judge vendors, and what steps will the decision go through?',
-'Japanese accuracy, on-premise, scanned drawings, local support. A three-month PoC, then ringi through QA, IT and plants, then the executive committee.',
-'When it\u2019s approved, how does purchasing work, and when is the budget fixed?',
-'Through our long-standing SI partner. Our fiscal year starts in April, so budget is fixed around February. There is also an IT security check sheet.',
-'Who else is being considered, and could I help you prepare the ringi document for Mr. Ishida?',
-'Our SI partner\u2019s domestic model and IT\u2019s open-source test. And yes, that help would be very welcome.'],
-s:{M:[2,'What results would make this worth funding','One week, 25% fewer repeat defects.'],E:[2,'who decides the budget?','Mr. Ishida and his own limit.'],Dc:[2,'How will you judge vendors','Accuracy, on-premise, drawings, support.'],Dp:[2,'what steps will the decision go through?','PoC, ringi, executive committee.'],P:[2,'how does purchasing work','SI partner, February budget, security check sheet.'],I:[2,'What\u2019s making quality investigations a priority this year?','Slow investigations, retiring engineers, audit findings.'],Ch:[2,'could I help you prepare the ringi document','Clear champion signal.'],Co:[2,'Who else is being considered','Domestic model and open source.']},
-sum:'A complete, respectful qualification that fits a consensus culture. Every letter earned, and you finished as his partner in the approval.',
-c:['Agree the next step and timing: \u201cShall we review a draft before the February budget?\u201d','Ask what the domestic model must prove, so your PoC sets the bar.'],
-d:{title:'Hostile, same depth',focus:['Co','Dc'],difficulty:'Hostile',brief:'Same buyer, hostile mood. Keep this depth with fewer, sharper questions.'}}
+{"diff": "Skeptical", "t": ["Cohere is a global leader in enterprise AI. I’d like to show you our North platform.", "Thank you. But please tell me first, what do you know about quality work?", "Quality is important everywhere. Our AI can read all your documents and find answers fast.", "I see. Many companies say this.", "What problems do you have in quality?", "Investigations take time. I will explain more when I understand your company better.", "We can solve that. Could we arrange a demo for your engineers?", "Please send information first. I must discuss internally."], "s": {"M": [0, "", "Not explored."], "E": [0, "", "Not explored."], "Dc": [0, "", "Not explored."], "Dp": [0, "", "He mentioned internal discussion. You didn’t ask how it works."], "P": [0, "", "Not explored."], "I": [1, "What problems do you have in quality?", "Found slow investigations, no follow-up."], "Ch": [0, "", "Not explored."], "Co": [0, "", "Not explored."]}, "sum": "The buyer asked what you understood about quality, and the call answered with product claims. One question surfaced slow investigations; the polite close was a no.", "c": ["Answer his question with curiosity: “I’d like to learn. How does a defect investigation run here today?”", "When he says “discuss internally”, ask how: “Who would you discuss this with, and how does that usually work?”", "Avoid “we can solve that” before you know the problem in detail."], "d": {"title": "Earn the conversation", "focus": ["I", "Dp", "M"], "difficulty": "Guarded", "brief": "Same buyer, easier mood. Listen first, learn how decisions are made, and find a measurable goal."}},
+{"diff": "Skeptical", "t": ["Thank you for your time. Before I explain Cohere, may I ask what made you agree to meet?", "Our defect investigations take about three weeks. Senior engineers are retiring and their knowledge goes with them.", "Where does that knowledge live today?", "In past reports and manuals in Japanese, spread across many file servers.", "What would you need to see to trust an AI tool with that?", "Accurate Japanese technical language. And it must run on our isolated factory network.", "Understood. May we show a short demonstration?", "Perhaps. I need to discuss with my team."], "s": {"M": [0, "", "No target asked for."], "E": [0, "", "Not explored."], "Dc": [2, "What would you need to see to trust an AI tool with that?", "Japanese accuracy and on-premise."], "Dp": [0, "", "“Discuss with my team” was not explored."], "P": [0, "", "Not explored."], "I": [2, "Where does that knowledge live today?", "Found slow investigations and scattered knowledge."], "Ch": [0, "", "Not explored."], "Co": [0, "", "Not explored."]}, "sum": "A respectful, curious start that found the pain and his trust criteria. The call ended on a demo request instead of learning how his company decides.", "c": ["Ask for the goal: “If investigations were faster, what would you want to achieve, and how would you measure it?”", "Respect consensus by asking about it: “Who else would be involved in deciding, and in what order?”", "Ask who owns the budget gently: “Whose plan would this be part of?”"], "d": {"title": "Goals and consensus", "focus": ["M", "Dp", "E"], "difficulty": "Skeptical", "brief": "Same buyer. Find the measurable goal and map how consensus is built."}},
+{"diff": "Skeptical", "t": ["Honestly, not enough yet. How does a defect investigation run here today?", "Our engineers search past reports and manuals. Each investigation takes about three weeks.", "What would you want to achieve if that became faster?", "One week per investigation would be very meaningful.", "How does your company usually decide on a new system like this?", "We build agreement first, department by department. Then a trial at one plant.", "We can run fully on-premise. Shall I send a proposal for that trial?", "Thank you, but please understand. Our IT partner has already proposed a Japanese model."], "s": {"M": [2, "What would you want to achieve if that became faster?", "Got the one-week goal."], "E": [0, "", "No question on budget or approval."], "Dc": [0, "", "Claimed on-premise but never asked his criteria."], "Dp": [1, "How does your company usually decide on a new system like this?", "Found the first steps, not the full approval route."], "P": [0, "", "Not explored."], "I": [2, "How does a defect investigation run here today?", "Found the three-week investigations."], "Ch": [0, "", "Not explored."], "Co": [1, "", "He raised his IT partner’s proposal. You didn’t follow up."]}, "sum": "A respectful, curious start that found the pain, a goal and the first steps of how they decide. Budget, the full approval route and the competing proposal are still open.", "c": ["Ask whose plan and budget this belongs to: “Whose budget would a project like this come from?”", "When he says agreement comes first, ask what follows: “After the trial, who gives the final approval?”", "Follow the competing proposal: “What would their model need to show you?”"], "d": {"title": "Budget and approval", "focus": ["E", "Dp", "Co"], "difficulty": "Skeptical", "brief": "Same buyer. One question per turn on the budget owner, the full approval route and the competing proposal."}},
+{"diff": "Guarded", "t": ["Gladly, but first, where does quality work slow down the most today?", "Defect investigations. Each one takes about three weeks, and our experienced engineers are retiring.", "What improvement would matter most to your management?", "One week per investigation. And twenty-five percent fewer repeat defects.", "Whose budget would a project like this belong to?", "Mr. Ishida, our Executive Officer for Manufacturing, decides it in the annual plan.", "What would a vendor need to prove to you?", "Accurate Japanese technical language. And it must run on-premise, on our isolated factory network.", "How does a decision like this move through the company?", "First we build agreement with each department. Then a three-month trial at one plant, followed by our ringi approval.", "What other options are you considering?", "Our SI partner has proposed a domestic model. Our IT team is also testing open-source models."], "s": {"M": [2, "What improvement would matter most to your management?", "One week and fewer repeat defects."], "E": [2, "Whose budget would a project like this belong to?", "Mr. Ishida, in the annual plan."], "Dc": [2, "What would a vendor need to prove to you?", "Japanese accuracy and on-premise."], "Dp": [2, "How does a decision like this move through the company?", "Agreement, trial, then ringi."], "P": [0, "", "Not explored."], "I": [2, "where does quality work slow down the most today?", "Three-week investigations, retiring engineers."], "Ch": [0, "", "Not explored."], "Co": [2, "What other options are you considering?", "Domestic model and open-source test."]}, "sum": "Clear, well-ordered discovery, one question per turn, that covered six letters. Purchasing and his personal stake are still open.", "c": ["Ask how buying works: “After approval, how is a purchase like this usually made?”", "Help him win internally: “Would it help if I supported you in preparing the approval document?”"], "d": {"title": "Paper and champion", "focus": ["P", "Ch"], "difficulty": "Skeptical", "brief": "Same buyer, a step harder. Get the purchasing route and become his partner in the approval."}},
+{"diff": "Guarded", "t": ["What’s making quality investigations a priority this year?", "They take about three weeks, and our senior engineers are retiring. A customer audit also found issues last year.", "What results would make this worth funding?", "One week per investigation, and twenty-five percent fewer repeat defects.", "Who decides the budget for this?", "Mr. Ishida, our Executive Officer for Manufacturing. My own limit is twenty million yen.", "How will you judge vendors?", "Accurate Japanese technical language, on-premise on our factory network. Support in Japanese through a local partner is also important.", "What steps will the decision go through?", "Agreement with each department first, then a three-month trial at one plant. After that, ringi approval and the executive committee.", "When it’s approved, how does purchasing work?", "Through our long-standing SI partner. Our budget is fixed around February, before the fiscal year starts in April.", "Who else is being considered?", "Our SI partner’s domestic model, and an open-source test by our IT team.", "Could I help you prepare the ringi document for Mr. Ishida?", "Yes. That help would be very welcome."], "s": {"M": [2, "What results would make this worth funding?", "One week, 25% fewer repeat defects."], "E": [2, "Who decides the budget for this?", "Mr. Ishida and his own limit."], "Dc": [2, "How will you judge vendors?", "Accuracy, on-premise, local support."], "Dp": [2, "What steps will the decision go through?", "Agreement, trial, ringi, executive committee."], "P": [2, "how does purchasing work?", "SI partner and February budget."], "I": [2, "What’s making quality investigations a priority this year?", "Slow investigations, retiring engineers, audit findings."], "Ch": [2, "Could I help you prepare the ringi document for Mr. Ishida?", "Clear ally signal."], "Co": [2, "Who else is being considered?", "Domestic model and open source."]}, "sum": "A complete, respectful qualification that fits a consensus culture, one question at a time. Every letter earned, and you finished as his partner in the approval.", "c": ["Agree the next step and timing: “Shall we review a draft before the February budget?”", "Ask what the domestic model must prove, so your trial sets the bar."], "d": {"title": "Hostile, same depth", "focus": ["Co", "Dc"], "difficulty": "Hostile", "brief": "Same buyer at Hostile. Keep this depth with fewer, sharper questions."}}
 ]};
 /* ===================== END OF SAMPLES ===================== */
 
@@ -583,9 +403,9 @@ const COACH_CODE='sovereignai'; // checked case-insensitively. Visible in page s
 const L=[{k:'M',l:'Metrics'},{k:'E',l:'Economic buyer'},{k:'Dc',l:'Decision criteria'},{k:'Dp',l:'Decision process'},{k:'P',l:'Paper process'},{k:'I',l:'Identify pain'},{k:'Ch',l:'Champion'},{k:'Co',l:'Competition'}];
 const ST=['Missed','Partial','Covered'];
 const DIFF={
-  Guarded:'Patient and fair. Answer a relevant question once it is asked. You may share up to two concrete details when a question is specific.',
-  Skeptical:'Guarded and doubtful. Share at most one concrete detail per reply. If the seller ignores a question you asked, or makes a claim without proof, push back first ("You haven\u2019t answered my question" or "How exactly?") and share nothing new in that reply. Challenge at least one claim during the call.',
-  Hostile:'Impatient and short of time. Share at most one concrete detail per reply, and only when the question is precise and well earned. Refuse at least one question during the call. If the seller asks you to tell them everything, or pitches without asking, refuse and remind them of the time. Say you have other options, but name no others unless asked.'};
+  Guarded:'Patient and fair. Answer a relevant question once it is asked. You may share up to two concrete details when a question is specific. If the seller pitches without asking, politely steer them back to your situation.',
+  Skeptical:'Guarded and doubtful. Ask "how exactly" when the seller claims something. Share at most one concrete detail per reply. If the seller ignores a question you asked, or makes a claim without proof, push back first ("You haven\u2019t answered my question" or "How exactly?") and share nothing new in that reply. Challenge at least one claim during the call.',
+  Hostile:'Impatient and short of time. If the seller pitches features without asking questions, say so. Share at most one concrete detail per reply, and only when the question is precise and well earned. Refuse at least one question during the call. If the seller asks you to tell them everything, or pitches without asking, refuse and remind them of the time. Say you have other options, but name no others unless asked.'};
 // Plain names for the topics, as a buyer would say them (the buyer never sees MEDDPICC labels).
 const PLAIN={M:'what you would measure',E:'who owns the budget',Dc:'what a vendor must prove',Dp:'how you decide',P:'how you buy',I:'what hurts',Ch:'your own stake',Co:'other options'};
 // Sentence limit per reply, enforced by the app after Cohere replies.
@@ -602,7 +422,7 @@ const B=()=>BUYERS[st.buyer];
 /* ---------- prompts ---------- */
 function buyerSystem(){
   const b=B(),f=b.facts;
-  const focus=st.focus.length?`\n\nDRILL FOCUS: guard these topics harder: ${st.focus.map(k=>PLAIN[k]).join(', ')}. Guard those facts harder and release them only to precise, well-earned questions.`:'';
+  const focus=st.focus.length?`\n\nDRILL FOCUS: guard these topics harder and release them only to precise, well-earned questions: ${st.focus.map(k=>PLAIN[k]).join(', ')}.`:'';
   return `You are ${b.name}, ${b.title} at ${b.company}, ${b.city}. ${b.situation} A Cohere account executive is meeting you for the first time. ${b.knows}
 
 Style: ${b.style}
@@ -617,7 +437,7 @@ HIDDEN FACTS. Reveal each one only when the seller asks a good, specific questio
 - Your own stake: ${f.Ch}
 - Other options: ${f.Co}
 
-BEHAVIOUR: Push back on claims without proof. Ask "how exactly" questions. If the seller pitches features without asking questions, get impatient and say so. If they ask several questions at once, answer only one. Never coach the seller, never list your criteria unprompted, never mention MEDDPICC or that this is practice, and never use sales jargon such as "economic buyer", "decision criteria", "paper process" or "champion": speak like a real customer. If asked to break character, stay in character.
+BEHAVIOUR: If the seller asks several questions at once, answer only one. Never coach the seller, never list your criteria unprompted, never mention MEDDPICC or that this is practice, and never use sales jargon such as "economic buyer", "decision criteria", "paper process" or "champion": speak like a real customer. If asked to break character, stay in character.
 
 DIFFICULTY: ${st.diff}. ${DIFF[st.diff]}${focus}
 
@@ -644,7 +464,7 @@ I Identify pain: ${f.I}
 Ch Champion: ${f.Ch}
 Co Competition: ${f.Co}
 
-Rubric per letter: 0 = Missed, not explored. 1 = Partial, touched or asked vaguely, or the buyer raised it without the seller asking. 2 = Covered, a seller question drew out a specific fact. Credit the seller's questions, not the buyer volunteering. A catch-all or demanding question (such as "tell me everything" or "tell me all about X") earns at most 1, even if the buyer answered it: 2 needs a specific question. Score each letter only by what the buyer said about that letter: a description of a competitor's product is not the buyer's decision criteria. A seller's stated assumption that the buyer confirms or corrects ("you decide this alone, is that correct?") counts as the seller drawing out whatever the buyer says in reply. This was a short call of ${st.max} seller turns at ${st.diff} difficulty, so judge fairly for that length.
+Rubric per letter: 0 = Missed, not explored. 1 = Partial, touched or asked vaguely. 2 = Covered, a seller question drew out a specific fact. A fact the buyer volunteered without being asked earns at most 1. A catch-all or demanding question (such as "tell me everything" or "tell me all about X") earns at most 1, even if the buyer answered it: 2 needs a specific question. Score each letter only by what the buyer said about that letter: a description of a competitor's product is not the buyer's decision criteria. A seller's stated assumption that the buyer confirms or corrects ("you decide this alone, is that correct?") counts as the seller drawing out whatever the buyer says in reply. This was a short call of ${sellerTurns()} seller turns at ${st.diff} difficulty, so judge fairly for that length.${st.refuseTurn&&st.refuseTurn<=sellerTurns()?` On seller turn ${st.refuseTurn} the app told the buyer to refuse whatever was asked, as a difficulty test: don't count that refusal against the seller.`:''}
 
 TRANSCRIPT:
 ${transcript()}
@@ -656,7 +476,7 @@ Letter keys, in this order: M, E, Dc, Dp, P, I, Ch, Co. Include all 8.`;
 function coachPrompt(scores){
   const b=B();
   const lines=L.map(x=>{const s=scores.find(z=>z.letter===x.k)||{};return `${x.k} ${x.l}: ${ST[s.score||0]}${s.evidence?` (seller line: "${s.evidence}")`:''}`}).join('\n');
-  return `You are a supportive, direct B2B sales enablement coach. A seller just finished a first-meeting discovery roleplay, selling Cohere to ${b.name}, ${b.title} at ${b.company} (fictional), ${b.city}.
+  return `You are a supportive, direct B2B sales enablement coach. A seller just finished a first-meeting discovery roleplay of ${sellerTurns()} turns at ${st.diff} difficulty, selling Cohere to ${b.name}, ${b.title} at ${b.company} (fictional), ${b.city}. For the next drill, keep the same difficulty, or go one step harder (Guarded, then Skeptical, then Hostile) if the seller did well.
 
 You have only the transcript and the scores below. You do not know anything else about this buyer, so never add details, names, numbers, regulations, committees, competitors or events that are not in the transcript. Example questions must be generic enough that the seller still has to discover the answers.
 
@@ -667,7 +487,7 @@ SCORES (Covered, Partial or Missed):
 ${lines}
 
 Return JSON only, in exactly this shape:
-{"summary":"two sentences on how the discovery went","why":{"M":"one short sentence on why this letter got its score, using only the transcript"},"coaching":["specific coaching point with a generic example question"],"nextDrill":{"title":"short drill name","focus":["two or three letter keys, weakest first"],"difficulty":"Guarded or Skeptical or Hostile","brief":"one or two sentences on what to practise"}}
+{"summary":"two sentences on how the discovery went","why":{"M":"one short sentence on why this letter got its score, using only the transcript"},"coaching":["specific coaching point with a generic example question"],"nextDrill":{"title":"short drill name","focus":["2 or 3 keys from this list, weakest first: M, E, Dc, Dp, P, I, Ch, Co"],"difficulty":"Guarded or Skeptical or Hostile","brief":"one or two sentences on what to practise"}}
 The "why" object has all 8 keys: M, E, Dc, Dp, P, I, Ch, Co. Give exactly 2 or 3 coaching points, most important first.`;
 }
 
@@ -694,13 +514,23 @@ async function cohere(messages,opts={}){
     if(opts.json&&r.status===400)return cohere(messages,{...opts,json:false});
     const x=new Error(data.message||'no message');x.status=r.status;x.kind=r.status===401?'auth':r.status===429?'rate':'api';throw x}
   const parts=(data.message&&data.message.content)||[];
-  return parts.filter(p=>p.type==='text').map(p=>p.text).join('').trim();
+  const text=parts.filter(p=>p.type==='text').map(p=>p.text).join('').trim();
+  if(!text){const x=new Error('empty');x.kind='empty';throw x}
+  return text;
+}
+// A Cohere call that gives up after ms milliseconds.
+async function cohereTimed(messages,opts,ms){
+  const ctrl=new AbortController(),t=setTimeout(()=>ctrl.abort(),ms);st.scoreCtrl=ctrl;
+  try{return await cohere(messages,{...opts,signal:ctrl.signal})}
+  catch(e){if(e.kind==='abort'&&!ctrl.cancelled){e.kind='timeout'}throw e}
+  finally{clearTimeout(t)}
 }
 function errText(e){
-  const plain={nokey:'Add your Cohere key first (top of the setup card).',auth:'Cohere rejected the key. Check it or paste a fresh trial key.',rate:'Cohere\u2019s trial limit was hit. Wait a minute and try again.',network:'Can\u2019t reach Cohere. Check the Wi-Fi.',api:'Cohere returned an error.'}[e.kind]||'Something went wrong.';
+  const plain={timeout:'Cohere took too long to answer.',empty:'Cohere sent an empty reply.',shape:'Cohere\u2019s answer came back in a shape the app can\u2019t use.',nokey:'Add your Cohere key first. Use Back to setup.',auth:'Cohere rejected the key. Use Back to setup to check it or paste a fresh trial key.',rate:'Cohere\u2019s trial limit was hit. Wait a minute and try again.',network:'Can\u2019t reach Cohere. Check the Wi-Fi.',api:'Cohere returned an error.'}[e.kind]||'Something went wrong.';
   return e.status?`${plain} (Cohere said: ${e.status}, ${e.message})`:plain;
 }
-function banner(t,retry){$('bannertext').textContent=t;$('bannerretry').hidden=!retry;$('banner').hidden=false;$('banner').scrollIntoView({block:'nearest',behavior:'smooth'})}
+let retryAction=null;
+function banner(t,retry){retryAction=retry||null;$('bannertext').textContent=t;$('bannerretry').hidden=!retry;$('banner').hidden=false;$('banner').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function unbanner(){$('banner').hidden=true}
 $('test').addEventListener('click',async()=>{
   saveKey();keyMsg('Testing\u2026');$('test').disabled=true;
@@ -742,7 +572,7 @@ function log(){
   $('log').innerHTML=(fx?`<div class="drillcard">This drill: uncover ${esc(fx)}. The buyer will guard these harder.</div>`:'')+st.turns.map(t=>`<div class="msg ${t.who}"><span class="who">${t.who==='buyer'?esc(b.short):'You'}</span>${esc(t.text)}</div>`).join('')+(st.busy&&!st.ended?`<div class="msg buyer typing"><span>${esc(b.short)} is typing</span><span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span></div>`:'');
   $('log').scrollTop=$('log').scrollHeight;
   const done=st.ended||sellerTurns()>=st.max||ro;
-  $('send').disabled=st.busy||done;$('say').disabled=st.busy||done;$('end').disabled=st.busy||st.ended||ro;
+  $('send').disabled=st.busy||done;$('say').readOnly=st.busy||done;$('end').disabled=st.busy||st.ended||ro;$('backsetup').disabled=st.busy&&st.ended;
   $('composer').hidden=ro;
   renderHist();
 }
@@ -753,13 +583,15 @@ function showCall(){$('setup').hidden=true;$('call').hidden=false;header(true)}
 function start(){
   if(!getKey()){$('keybox').open=true;keyMsg(errText({kind:'nokey'}),false);$('key').focus();return}
   saveKey();saveCfg();unbanner();
-  Object.assign(st,{buyer:$('persona').value,diff:$('diff').value,max:Number($('max').value),rep:null,over:{},locked:false,ended:false,mode:'live',busy:false,histId:null});
+  cancelWork();Object.assign(st,{buyer:$('persona').value,diff:$('diff').value,max:Number($('max').value),rep:null,over:{},locked:false,ended:false,mode:'live',busy:false,histId:null});
   st.turns=[{who:'buyer',text:B().open[st.diff]}];
   st.refuseTurn=st.diff==='Hostile'?1+Math.floor(Math.random()*Math.max(1,st.max-1)):0; // Hostile: one unpredictable turn the buyer must refuse
-  $('report').hidden=true;$('status').textContent='';showCall();tiles();log();$('say').focus();
+  st.date=new Date().toLocaleString();st.discarded=false;
+  $('report').hidden=true;$('status').textContent='';showCall();tiles();log();saveLive();$('say').focus();
 }
 const SLOW_MS=30000;
-const CATCHALL=/\b(everything|every detail|all you know|tell me all|all the details|completely|anything else you know)\b/i;
+// Only clear catch-all requests, so "does everything stay inside the bank?" is not caught.
+const CATCHALL=/\b(tell me (everything|all)|everything (else )?(you know|i (might have |may have )?missed)|all you know|every detail|give me (everything|all the details))\b/i;
 // A note for this turn only, so the buyer can't miss the rule that matters right now.
 function turnNote(){
   if(st.diff==='Guarded')return '';
@@ -785,8 +617,8 @@ function trimReply(t,max){
 let pending=null; // the buyer reply in flight: {ctrl, timer, retry}
 async function send(){
   const text=$('say').value.trim();
-  if(!text||st.busy||st.mode!=='live')return;
-  st.turns.push({who:'seller',text});$('say').value='';
+  if(!text||st.busy||st.mode!=='live'||st.ended||sellerTurns()>=st.max)return;
+  st.turns.push({who:'seller',text});$('say').value='';saveLive();
   buyerTurn();
 }
 async function buyerTurn(){
@@ -794,53 +626,92 @@ async function buyerTurn(){
   const msgs=[{role:'system',content:buyerSystem()}].concat(st.turns.slice(1).map(t=>({role:t.who==='seller'?'user':'assistant',content:t.text})));
   const note=turnNote();if(note)msgs[msgs.length-1].content+=`\n\n[Private note for you as the buyer, not said by the seller. Never mention it: ${note}]`;
   const me={ctrl:new AbortController(),retry:false};pending=me;
-  me.timer=setTimeout(()=>{if(pending===me)banner('Cohere is taking longer than usual. You can keep waiting or try again.',true)},SLOW_MS);
-  try{const reply=await cohere(msgs,{temperature:0.6,signal:me.ctrl.signal});if(pending!==me)return;st.turns.push({who:'buyer',text:trimReply(reply,MAXSENT[st.diff])||'\u2026'});unbanner()}
+  me.timer=setTimeout(()=>{if(pending===me)banner('Cohere is taking longer than usual. You can keep waiting or try again.',retryBuyer)},SLOW_MS);
+  try{const reply=await cohere(msgs,{temperature:0.6,signal:me.ctrl.signal});if(pending!==me)return;st.turns.push({who:'buyer',text:trimReply(reply,MAXSENT[st.diff])});saveLive();unbanner()}
   catch(e){
-    if(me.retry)return; // a fresh attempt has already started
-    if(pending!==me)return;
-    const last=st.turns.pop();$('say').value=last?last.text:'';banner(errText(e)+' Your line is back in the box.');
+    if(me.retry||pending!==me)return; // cancelled, or a fresh attempt has started
+    const last=st.turns.pop();$('say').value=last?last.text:'';saveLive();banner(errText(e)+' Your line is back in the box.');
   }
   finally{clearTimeout(me.timer)}
   if(pending!==me)return;
-  pending=null;st.busy=false;log();
+  pending=null;st.busy=false;log();$('say').focus();
   if(sellerTurns()>=st.max&&st.turns[st.turns.length-1].who==='buyer')score();
 }
-$('bannerretry').addEventListener('click',()=>{
+function retryBuyer(){
   if(!pending||!st.busy)return;
   const old=pending;old.retry=true;pending=null;clearTimeout(old.timer);old.ctrl.abort();
   buyerTurn();
-});
+}
+// Stop any Cohere call in flight (buyer reply or scoring) before leaving the call.
+function cancelWork(){
+  if(pending){pending.retry=true;clearTimeout(pending.timer);pending.ctrl.abort();pending=null}
+  if(st.scoreCtrl){st.scoreCtrl.cancelled=true;st.scoreCtrl.abort();st.scoreCtrl=null}
+  st.busy=false;unbanner();
+}
+$('bannerretry').addEventListener('click',()=>{if(retryAction)retryAction()});
 function parseJSON(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');return JSON.parse(text.slice(s,e+1))}
 function scoringCard(step){$('rbody').hidden=true;$('rtitle').textContent='Scoring your call';$('rsum').innerHTML=`<span class="scoring"><span class="spin" aria-hidden="true"></span><span><b>${step===1?'Step 1 of 2: scoring each letter':'Step 2 of 2: writing your coaching'}</b><br><span class="mut small">Cohere is reading the transcript. Usually 5 to 15 seconds per step.</span></span></span>`}
+const SCORE_MS=60000;
 async function score(){
   if(st.busy||st.mode!=='live')return;
   if(sellerTurns()<1){banner('Say at least one line before scoring.');return}
   st.ended=true;st.busy=true;log();unbanner();
-  $('report').hidden=false;scoringCard(1);$('lock').disabled=true;
+  $('report').hidden=false;scoringCard(1);$('lock').disabled=true;$('retrycoach').hidden=true;
   $('rows').innerHTML='';$('coach').innerHTML='';$('drill').innerHTML='';$('report').scrollIntoView({behavior:'smooth'});
   let rep=null,err=null;
-  try{rep=normalise(parseJSON(await cohere([{role:'user',content:scorePrompt()}],{json:true,temperature:0.2})))}catch(e){err=e}
-  if(!rep){st.busy=false;st.ended=false;log();$('report').hidden=true;banner(err&&err.kind?errText(err)+' Press End and score to try again.':'The scorecard came back in a shape the app can\u2019t read. Press End and score to try again.');return}
-  scoringCard(2);
+  try{rep={scores:checkScores(parseJSON(await cohereTimed([{role:'user',content:scorePrompt()}],{json:true,temperature:0.2},SCORE_MS)))}}
+  catch(e){err=e}
+  if(st.mode!=='live'||!st.ended)return; // left the call while scoring
+  if(!rep){st.busy=false;st.ended=false;$('report').hidden=true;log();banner(errText(err&&err.kind?err:{kind:'shape'})+' Your call is safe. Try scoring again.',score);return}
+  st.busy=false;st.rep=rep;rep.summary='';rep.coaching=[];rep.nextDrill={};
+  saveHist();clearLive(); // the scored call is safe before anything else can fail
+  await coach();
+}
+// Step 2: coaching from the transcript and scores only. Can be retried on its own.
+async function coach(){
+  const rep=st.rep;if(!rep)return;
+  st.busy=true;scoringCard(2);$('retrycoach').hidden=true;log();
   try{
-    const c=parseJSON(await cohere([{role:'user',content:coachPrompt(rep.scores)}],{json:true,temperature:0.4}));
-    rep.summary=c.summary||'';rep.coaching=Array.isArray(c.coaching)?c.coaching:[];rep.nextDrill=c.nextDrill||{};
-    const why=c.why||{};rep.scores.forEach(s=>{s.why=String(why[s.letter]||why[s.letter.toUpperCase()]||'')});
-  }catch(e){rep.summary='Scores are in. The coaching step didn\u2019t come back, so there are no coaching points for this call.';rep.coaching=[];rep.nextDrill={}}
-  st.busy=false;st.rep=rep;log();report();tiles();saveHist();
+    const c=parseJSON(await cohereTimed([{role:'user',content:coachPrompt(rep.scores)}],{json:true,temperature:0.4},SCORE_MS));
+    if(st.rep!==rep)return;
+    const why=c.why&&typeof c.why==='object'?c.why:{};
+    rep.scores.forEach(s=>{s.why=String(why[s.letter]||why[s.letter.toUpperCase()]||'')});
+    rep.summary=String(c.summary||'');
+    rep.coaching=(Array.isArray(c.coaching)?c.coaching:c.coaching?[c.coaching]:[]).map(String).slice(0,3);
+    rep.nextDrill=checkDrill(c.nextDrill);
+  }catch(e){
+    if(st.rep!==rep)return;
+    rep.summary='Scores are in. The coaching step didn\u2019t come back ('+errText(e)+'). Press Retry coaching.';
+    $('retrycoach').hidden=false;
+  }
+  st.busy=false;saveHist();log();
+  try{report();tiles()}catch(e){banner('The review couldn\u2019t be shown, but your call is saved in History.')}
 }
 
+
 /* ---------- report ---------- */
-function normalise(rep){
-  const raw=Array.isArray(rep.scores)?rep.scores:[];
-  const sellers=st.turns.filter(t=>t.who==='seller').map(t=>t.text.toLowerCase());
-  rep.scores=L.map((x,i)=>{
-    const s=raw.find(z=>String(z.letter).toLowerCase()===x.k.toLowerCase())||raw[i]||{};
-    const ev=String(s.evidence||'').replace(/^["\u201c]|["\u201d]$/g,'').trim();
-    return {letter:x.k,score:Math.max(0,Math.min(2,Number(s.score)||0)),evidence:ev,why:String(s.why||''),quoted:!ev||sellers.some(t=>t.includes(ev.toLowerCase()))};
+// Compare quotes the way people type them: curly or straight apostrophes, any spacing.
+const norm=s=>String(s||'').toLowerCase().replace(/[\u2018\u2019\u02bc`]/g,"'").replace(/[\u201c\u201d]/g,'"').replace(/\s+/g,' ').trim();
+// The scorer must return all 8 letters with a score of 0, 1 or 2, or the call is rescored.
+function checkScores(raw){
+  const list=raw&&Array.isArray(raw.scores)?raw.scores:null;if(!list)throw Object.assign(new Error('shape'),{kind:'shape'});
+  const sellers=st.turns.filter(t=>t.who==='seller').map(t=>norm(t.text));
+  return L.map(x=>{
+    const s=list.find(z=>String(z.letter||'').toLowerCase()===x.k.toLowerCase());
+    const n=s?{0:0,1:1,2:2,'0':0,'1':1,'2':2,missed:0,partial:1,covered:2}[String(s.score).trim().toLowerCase()]:undefined;
+    if(n===undefined)throw Object.assign(new Error('shape'),{kind:'shape'});
+    const ev=String(s.evidence||'').replace(/^["'\u201c\u2018]+|["'\u201d\u2019]+$/g,'').trim();
+    const real=!!ev&&sellers.some(t=>t.includes(norm(ev)));
+    // A quote that isn't really the seller's words is dropped, so nothing from the answer key can reach the coach.
+    // Covered needs a real quote; without one the letter is capped at Partial.
+    return {letter:x.k,score:real?n:Math.min(n,1),evidence:real?ev:'',why:''};
   });
-  return rep;
+}
+function checkDrill(d){
+  d=d&&typeof d==='object'?d:{};
+  let f=d.focus;if(typeof f==='string')f=f.split(/[\s,;/]+/);
+  f=(Array.isArray(f)?f:[]).map(k=>L.find(x=>x.k.toLowerCase()===String(k).trim().toLowerCase())).filter(Boolean).map(x=>x.k);
+  return {title:String(d.title||''),brief:String(d.brief||''),difficulty:DIFF[d.difficulty]?d.difficulty:st.diff,focus:[...new Set(f)].slice(0,3)};
 }
 function report(){
   const r=st.rep;
@@ -850,41 +721,34 @@ function report(){
   $('rows').innerHTML=L.map(x=>{
     const s=(r.scores||[]).find(z=>z.letter===x.k)||{score:0,evidence:'',why:''};
     const ai=Math.max(0,Math.min(2,Number(s.score)||0)),mine=finalScore(x.k);
-    return `<tr><td data-l="Letter"><b>${show(x.k)}</b> ${esc(x.l)}</td><td data-l="AI"><span class="pill p${ai}">${ST[ai]}</span></td><td data-l="Yours"><select data-k="${x.k}" aria-label="Your score for ${esc(x.l)}" ${st.locked?'disabled':''}>${[2,1,0].map(n=>`<option value="${n}" ${n===mine?'selected':''}>${ST[n]}</option>`).join('')}</select></td><td class="q" data-l="Evidence">${s.evidence?'\u201c'+esc(s.evidence)+'\u201d'+(s.quoted===false?' <span class="mut small">(paraphrased by the scorer)</span>':''):'<span class="mut">No line found</span>'}</td><td data-l="Why">${esc(s.why)}</td></tr>`;
+    return `<tr><td data-l="Letter"><b>${show(x.k)}</b> ${esc(x.l)}</td><td data-l="AI"><span class="pill p${ai}">${ST[ai]}</span></td><td data-l="Yours"><select data-k="${x.k}" aria-label="Your score for ${esc(x.l)}" ${st.locked?'disabled':''}>${[2,1,0].map(n=>`<option value="${n}" ${n===mine?'selected':''}>${ST[n]}</option>`).join('')}</select></td><td class="q" data-l="Evidence">${s.evidence?'\u201c'+esc(s.evidence)+'\u201d':'<span class="mut">No line found</span>'}</td><td data-l="Why">${esc(s.why)}</td></tr>`;
   }).join('');
   $('coach').innerHTML=(r.coaching||[]).slice(0,3).map(c=>`<li>${esc(c)}</li>`).join('');
-  const d=r.nextDrill||{},fx=(d.focus||[]).filter(k=>L.some(x=>x.k===k));
+  const d=checkDrill(r.nextDrill),fx=d.focus;
   $('drill').innerHTML=`<h4>${esc(d.title||'Next drill')}</h4><p>${esc(d.brief||'')}</p><p class="small mut">Focus: ${esc(fx.map(k=>L.find(x=>x.k===k).l).join(', ')||'all letters')} \u00b7 Difficulty: ${esc(DIFF[d.difficulty]?d.difficulty:st.diff)}</p>`;
   $('lock').disabled=st.locked;$('lock').textContent=st.locked?'Locked':'Lock review';
   $('nextsample').hidden=st.mode!=='sample';
+  $('again').hidden=!fx.length&&!d.title;
 }
-$('rows').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;st.over[k]=Number(e.target.value);const s=(st.rep.scores||[]).find(z=>z.letter===k);if(s&&Number(s.score)===st.over[k])delete st.over[k];tiles();if(st.mode!=='sample')saveHist()});
+$('rows').addEventListener('change',e=>{const k=e.target.dataset.k;if(!k)return;st.over[k]=Number(e.target.value);const s=(st.rep.scores||[]).find(z=>z.letter===k);if(s&&Number(s.score)===st.over[k])delete st.over[k];tiles();saveHist()});
 $('lock').addEventListener('click',()=>{
   if(!st.rep||st.locked)return;st.locked=true;
   const n=Object.keys(st.over).length;
-  if(st.mode!=='sample')saveHist();
+  saveHist();
   $('status').textContent=`Locked at ${total()}/16`+(n?` with ${n} override${n>1?'s':''}.`:'.');
   report();tiles();runs();
 });
 
 /* ---------- history (this browser only, last 20) ---------- */
 function saveHist(){
+  if(st.mode==='sample'||st.discarded)return;
   const h=ls.get('mrc.hist',[]);
   if(!st.histId)st.histId=Date.now().toString(36);
-  const rec={id:st.histId,date:new Date().toLocaleString(),buyer:st.buyer,diff:st.diff,max:st.max,refuseTurn:st.refuseTurn||0,turns:st.turns,rep:st.rep,over:st.over,locked:st.locked,total:total()};
+  const rec={id:st.histId,date:st.date||new Date().toLocaleString(),buyer:st.buyer,diff:st.diff,max:st.max,refuseTurn:st.refuseTurn||0,turns:st.turns,rep:st.rep,over:st.over,locked:st.locked,total:total()};
   const i=h.findIndex(x=>x.id===rec.id);if(i>=0)h[i]=rec;else h.unshift(rec);
   ls.set('mrc.hist',h.slice(0,20));renderHist();runs();
 }
-function migrateHist(){
-  const OLD={D1:'Dc',D2:'Dp',C1:'Ch',C2:'Co'},h=ls.get('mrc.hist',[]);let changed=false;
-  h.forEach(r=>{
-    (r.rep&&r.rep.scores||[]).forEach(s=>{if(OLD[s.letter]){s.letter=OLD[s.letter];changed=true}});
-    if(r.over)Object.keys(r.over).forEach(k=>{if(OLD[k]){r.over[OLD[k]]=r.over[k];delete r.over[k];changed=true}});
-    if(r.rep&&r.rep.nextDrill&&Array.isArray(r.rep.nextDrill.focus))r.rep.nextDrill.focus=r.rep.nextDrill.focus.map(k=>{if(OLD[k]){changed=true;return OLD[k]}return k});
-  });
-  if(changed)ls.set('mrc.hist',h);
-}
-const liveCall=()=>st.mode==='live'&&!$('call').hidden&&!st.ended;
+const liveCall=()=>st.mode==='live'&&!$('call').hidden&&(!st.ended||st.busy); // in a call, or scoring it
 function renderHist(){
   const h=ls.get('mrc.hist',[]),lock=liveCall();
   $('histnote').hidden=!lock;
@@ -894,15 +758,17 @@ function renderHist(){
 $('histlist').addEventListener('click',e=>{
   const t=e.target,h=ls.get('mrc.hist',[]);
   if(t.dataset.open&&!liveCall()){const r=h.find(x=>x.id===t.dataset.open);if(r)openRecord(r,'saved')}
-  if(t.dataset.dl){const r=h.find(x=>x.id===t.dataset.dl);if(r){const keep={...st};openState(r,'saved');download();Object.assign(st,keep)}}
-  if(t.dataset.del){ls.set('mrc.hist',h.filter(x=>x.id!==t.dataset.del));renderHist();runs()}
+  if(t.dataset.dl){const r=h.find(x=>x.id===t.dataset.dl);if(r)download(r)}
+  if(t.dataset.del){ls.set('mrc.hist',h.filter(x=>x.id!==t.dataset.del));if(st.histId===t.dataset.del)st.discarded=true;renderHist();runs()}
 });
-function openState(r,mode){Object.assign(st,{buyer:r.buyer,diff:r.diff,max:r.max,refuseTurn:r.refuseTurn||0,turns:r.turns,rep:r.rep,over:{...(r.over||{})},locked:!!r.locked,ended:true,mode,busy:false,histId:mode==='saved'?r.id:null})}
+function openState(r,mode){cancelWork();Object.assign(st,{date:r.date||new Date().toLocaleString(),discarded:false,buyer:r.buyer,diff:r.diff,max:r.max,refuseTurn:r.refuseTurn||0,turns:r.turns,rep:r.rep,over:{...(r.over||{})},locked:!!r.locked,ended:true,mode,busy:false,histId:mode==='saved'?r.id:null})}
 function openRecord(r,mode){unbanner();openState(r,mode);$('status').textContent='';showCall();log();report();tiles();$('call').scrollIntoView({behavior:'smooth'})}
 
 /* ---------- samples (shuffled per buyer, no repeats until all 5 are shown, no Cohere calls) ---------- */
 function playSample(){
+  if(!leaveOk())return;
   const k=$('setup').hidden?st.buyer:$('persona').value;
+  if(!SAMPLES[k]||!SAMPLES[k].length){banner('This buyer has no sample calls yet.');return}
   const list=SAMPLES[k],q=ls.get('mrc.sampleQueue',{}),last=ls.get('mrc.sampleLast',{});
   let queue=Array.isArray(q[k])?q[k].filter(n=>n<list.length):[];
   if(!queue.length){
@@ -914,35 +780,64 @@ function playSample(){
   const s=list[i];
   const turns=[{who:'buyer',text:BUYERS[k].open[s.diff]}].concat(s.t.map((text,n)=>({who:n%2===0?'seller':'buyer',text})));
   const rep={summary:s.sum,scores:L.map(x=>({letter:x.k,score:s.s[x.k][0],evidence:s.s[x.k][1],why:s.s[x.k][2]})),coaching:s.c,nextDrill:s.d};
-  openRecord({buyer:k,diff:s.diff,max:Math.ceil(s.t.length/2),turns,rep,over:{},locked:false},'sample');
+  clearLive();openRecord({buyer:k,diff:s.diff,max:Math.ceil(s.t.length/2),turns,rep,over:{},locked:false},'sample');
   $('rtitle').textContent=`Call review (sample, ${list.length-queue.length} of ${list.length} this round)`;
 }
 
 /* ---------- export ---------- */
 function reportText(){
   const r=st.rep,b=B();if(!r)return transcript();
+  const when=String(st.date||new Date().toLocaleString()).split(',')[0];
   const lines=L.map(x=>{const s=(r.scores||[]).find(z=>z.letter===x.k)||{};const ai=Number(s.score)||0,f=finalScore(x.k);return `${show(x.k)} ${x.l}: AI ${ST[ai]}, final ${ST[f]}${f!==ai?' (overridden)':''}${s.evidence?' | "'+s.evidence+'"':''}`});
-  return `MEDDPICC Roleplay Coach${st.mode==='sample'?' (sample)':''}\nBuyer: ${b.name}, ${b.title}, ${b.company} (fictional), ${b.city}\nDifficulty: ${st.diff} \u00b7 ${sellerTurns()} turns \u00b7 ${new Date().toLocaleDateString()}\n\nTRANSCRIPT\n${transcript()}\n\nSCORES (${total()}/16)\n${lines.join('\n')}\n\nSUMMARY\n${r.summary||''}\n\nCOACHING\n${(r.coaching||[]).map((c,i)=>`${i+1}. ${c}`).join('\n')}\n\nNEXT DRILL\n${r.nextDrill?.title||''}: ${r.nextDrill?.brief||''}${st.mode!=='sample'&&st.refuseTurn?`\n\nTEST INFO\nHidden refusal turn: ${st.refuseTurn}. A \u201ctell me everything\u201d line also triggers a refusal note.`:''}`;
+  return `MEDDPICC Roleplay Coach${st.mode==='sample'?' (sample)':''}\nBuyer: ${b.name}, ${b.title}, ${b.company} (fictional), ${b.city}\nDifficulty: ${st.diff} \u00b7 ${sellerTurns()} turns \u00b7 ${when}\n\nTRANSCRIPT\n${transcript()}\n\nSCORES (${total()}/16)\n${lines.join('\n')}\n\nSUMMARY\n${r.summary||''}\n\nCOACHING\n${(r.coaching||[]).map((c,i)=>`${i+1}. ${c}`).join('\n')}\n\nNEXT DRILL\n${r.nextDrill?.title||''}: ${r.nextDrill?.brief||''}${st.mode!=='sample'&&st.refuseTurn?`\n\nTEST INFO\nHidden refusal turn: ${st.refuseTurn}. A \u201ctell me everything\u201d line also triggers a refusal note.`:''}`;
 }
-function download(){
-  const blob=new Blob([reportText()],{type:'text/plain'}),a=document.createElement('a');
-  a.href=URL.createObjectURL(blob);a.download=`roleplay ${B().company} ${new Date().toISOString().slice(0,10)}.txt`;
-  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+function download(rec){
+  const keep=rec?{...st}:null;
+  if(rec){openStateQuiet(rec)}
+  const text=reportText(),co=B().company,day=String(st.date||'').split(',')[0]||new Date().toLocaleDateString();
+  if(keep)Object.assign(st,keep);
+  const blob=new Blob([text],{type:'text/plain'}),a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download=`roleplay ${co} ${day.replace(/\//g,'-')}.txt`;
+  document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
+// Load a saved call into st just long enough to export it, without touching the screen or calls in flight.
+function openStateQuiet(r){Object.assign(st,{date:r.date,buyer:r.buyer,diff:r.diff,max:r.max,refuseTurn:r.refuseTurn||0,turns:r.turns,rep:r.rep,over:{...(r.over||{})},locked:!!r.locked,mode:'saved'})}
 $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(reportText());$('copy').textContent='Copied'}catch(e){$('copy').textContent='Copy blocked here'}setTimeout(()=>$('copy').textContent='Copy transcript and review',2500)});
-$('dl').addEventListener('click',download);
+$('dl').addEventListener('click',()=>download());
 
 /* ---------- navigation ---------- */
-function backToSetup(){Object.assign(st,{rep:null,over:{},mode:'live',ended:false,locked:false,histId:null});$('setup').hidden=false;$('call').hidden=true;$('report').hidden=true;$('status').textContent='';header(false);tiles();focusText();briefText();renderHist();window.scrollTo({top:0,behavior:'smooth'})}
+function backToSetup(){cancelWork();clearLive();Object.assign(st,{rep:null,over:{},mode:'live',ended:false,locked:false,histId:null,turns:[]});$('setup').hidden=false;$('call').hidden=true;$('report').hidden=true;$('status').textContent='';header(false);tiles();focusText();briefText();renderHist();window.scrollTo({top:0,behavior:'smooth'})}
 $('again').addEventListener('click',()=>{const d=st.rep?.nextDrill||{},k=st.buyer;st.focus=(d.focus||[]).filter(x=>L.some(y=>y.k===x));$('persona').value=k;if(DIFF[d.difficulty])$('diff').value=d.difficulty;saveCfg();backToSetup()});
 $('fresh').addEventListener('click',()=>{st.focus=[];backToSetup()});
+// Leaving an unscored live call loses it, so ask first.
+function leaveOk(){return !(liveCall()&&sellerTurns()>0)||confirm('Leave this call? It hasn\u2019t been scored, so it won\u2019t be saved.')}
+$('backsetup').addEventListener('click',()=>{if(!leaveOk())return;backToSetup();$('keybox').open=true});
+$('retrycoach').addEventListener('click',()=>{if(!st.busy)coach()});
+// The call in progress is kept in this tab, so a refresh or a closed iPhone tab doesn't lose it.
+function saveLive(){if(st.mode==='live'&&!st.ended)ss.set('mrc.live',JSON.stringify({buyer:st.buyer,diff:st.diff,max:st.max,refuseTurn:st.refuseTurn,focus:st.focus,date:st.date,turns:st.turns}))}
+function clearLive(){ss.del('mrc.live');$('resume').hidden=true}
+function offerResume(){
+  let r=null;try{r=JSON.parse(ss.get('mrc.live')||'null')}catch(e){}
+  if(!r||!BUYERS[r.buyer]||!Array.isArray(r.turns)||!r.turns.some(t=>t.who==='seller')){clearLive();return}
+  $('resumetext').textContent=`You have an unfinished call with ${BUYERS[r.buyer].name} (${r.turns.filter(t=>t.who==='seller').length} of ${r.max} turns).`;
+  $('resume').hidden=false;
+  $('resumego').onclick=()=>{
+    Object.assign(st,{buyer:r.buyer,diff:r.diff,max:r.max,refuseTurn:r.refuseTurn||0,focus:r.focus||[],date:r.date,turns:r.turns,rep:null,over:{},locked:false,ended:false,mode:'live',busy:false,histId:null,discarded:false});
+    if(st.turns[st.turns.length-1].who==='seller'){const last=st.turns.pop();$('say').value=last.text}
+    $('resume').hidden=true;$('report').hidden=true;showCall();tiles();log();saveLive();
+  };
+  $('resumedrop').onclick=clearLive;
+}
 $('start').addEventListener('click',start);
 $('sample').addEventListener('click',playSample);
 $('bannersample').addEventListener('click',playSample);
 $('nextsample').addEventListener('click',playSample);
 $('send').addEventListener('click',send);
 $('end').addEventListener('click',score);
-$('say').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+// Touch screens: Return adds a line and Send sends. Keyboards: Enter sends, Shift+Enter adds a line.
+const TOUCH=matchMedia('(pointer:coarse)').matches;
+$('say').placeholder=TOUCH?'Your next line, then tap Send.':'Your next line. Enter sends, Shift+Enter for a new line.';
+$('say').addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!TOUCH&&!e.isComposing&&e.keyCode!==229){e.preventDefault();send()}});
 
 /* ---------- coach view (code-gated) ---------- */
 let cvTab='kr';
@@ -953,9 +848,9 @@ function cvRender(){
   <dl><dt>Situation</dt><dd>${esc(b.situation)}</dd><dt>Knows about Cohere</dt><dd>${esc(b.knows)}</dd><dt>Style</dt><dd>${esc(b.style)}</dd></dl>
   <h3>Opening lines</h3><dl>${Object.entries(b.open).map(([d,t])=>`<dt>${esc(d)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
   <h3>Hidden facts</h3><dl>${L.map(x=>`<dt>${show(x.k)} ${esc(x.l)}</dt><dd>${esc(b.facts[x.k])}</dd>`).join('')}</dl>
-  <h3>Ideal call: one question per letter</h3><dl>${L.map(x=>`<dt>${show(x.k)} ${esc(x.l)}</dt><dd>\u201c${esc(IDEAL[cvTab][x.k][0])}\u201d<br><span class="mut small">Unlocks: ${esc(IDEAL[cvTab][x.k][1])}</span></dd>`).join('')}</dl>
-  <h3>Model call (the 16/16 sample)</h3><div style="display:flex;flex-direction:column;gap:8px">${[BUYERS[cvTab].open[SAMPLES[cvTab][4].diff]].concat(SAMPLES[cvTab][4].t).map((t,n)=>`<div class="msg ${n%2?'seller':'buyer'}" style="max-width:100%"><span class="who">${n%2?'Seller':esc(b.short)}</span>${esc(t)}</div>`).join('')}</div>
-  <h3>Samples</h3><p>${SAMPLES[cvTab].length} saved calls, scores ${SAMPLES[cvTab].map(s=>L.reduce((a,x)=>a+s.s[x.k][0],0)+'/16').join(', ')}.</p>
+  ${IDEAL[cvTab]?`<h3>Ideal call: one question per letter</h3><dl>${L.map(x=>`<dt>${show(x.k)} ${esc(x.l)}</dt><dd>\u201c${esc(IDEAL[cvTab][x.k][0])}\u201d<br><span class="mut small">Unlocks: ${esc(IDEAL[cvTab][x.k][1])}</span></dd>`).join('')}</dl>`:''}
+  ${SAMPLES[cvTab]&&SAMPLES[cvTab][4]?`<h3>Model call (the 16/16 sample)</h3><div style="display:flex;flex-direction:column;gap:8px">${[BUYERS[cvTab].open[SAMPLES[cvTab][4].diff]].concat(SAMPLES[cvTab][4].t).map((t,n)=>`<div class="msg ${n%2?'seller':'buyer'}" style="max-width:100%"><span class="who">${n%2?'Seller':esc(b.short)}</span>${esc(t)}</div>`).join('')}</div>
+  <h3>Samples</h3><p>${SAMPLES[cvTab].length} saved calls, scores ${SAMPLES[cvTab].map(s=>L.reduce((a,x)=>a+s.s[x.k][0],0)+'/16').join(', ')}.</p>`:''}
   <h3>Sources</h3><p>${esc(b.sources)}</p>`;
 }
 $('coachbtn').addEventListener('click',()=>{$('coachview').hidden=false;$('cvcode').value='';$('cvmsg').textContent='';$('cvcode').focus()});
@@ -967,7 +862,7 @@ $('cvgo').addEventListener('click',cvTry);
 $('cvcode').addEventListener('keydown',e=>{if(e.key==='Enter')cvTry()});
 $('cvtabs').addEventListener('click',e=>{const k=e.target.dataset.cv;if(k){cvTab=k;cvRender()}});
 
-migrateHist();loadKey();briefText();tiles();runs();focusText();renderHist();header(false);
+loadKey();briefText();tiles();runs();focusText();renderHist();header(false);offerResume();
 }
 </script>
 </body>
