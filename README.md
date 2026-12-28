@@ -2,7 +2,7 @@
 
 A prototype I built with AI help. Not affiliated with Cohere.
 
-An AI buyer, running on Cohere Command A+, plays a skeptical enterprise buyer. The seller has 3 to 5 turns of typed discovery. Then a second Cohere call scores the call against MEDDPICC, with evidence, 2 or 3 coaching points and a next drill.
+An AI buyer, running on Cohere Command A+, plays a skeptical enterprise buyer. The seller has 3 to 8 turns of typed discovery (3 to 5 for a quick drill or demo). Then a second Cohere call scores the call against MEDDPICC, with evidence, 2 or 3 coaching points and a next drill.
 
 One file, `index.html`. No server, no database. You type your own Cohere key into the page and it stays in your browser.
 
@@ -29,7 +29,7 @@ A 4-turn run uses about 6 Cohere calls. Sample sessions use none. The free trial
 
 - **Sample sessions.** Five saved calls per buyer, from weak (1–2/16) to complete (16/16). "Play sample session" and "Next sample" show them in random order, with no repeats until all five have played, then a new random round starts. They work offline.
 - **History.** A collapsed panel above How it works, with your last 20 scored calls, kept in this browser. Open, download as text, or delete. Open is paused during a live call.
-- **Buyer guardrails.** Buyers may not invent numbers or facts outside their brief, share no more than their difficulty allows, and the app trims any reply longer than 4 sentences.
+- **Buyer guardrails.** Buyers may not invent numbers or facts outside their brief, share no more than their difficulty allows, and the app trims replies to a sentence limit set by difficulty: Guarded 4, Skeptical 3, Hostile 2. Skeptical buyers push back on unanswered questions and unproven claims; Hostile buyers refuse at least one question and push back on "tell me everything".
 - **Slow replies and errors.** If Cohere takes more than 30 seconds, a notice above the typing box offers Try again, which resends your last line. Any Cohere error shows in the same place, in Cohere's own words, and your line goes back in the box.
 - **Coach view.** Footer button, code-gated. Shows each buyer's brief, hidden facts, the ideal question per letter, a model 16/16 call and sources. The code sits in the page source, so it stops casual peeking during practice but isn't real security. For a real rollout, buyer briefs would live server-side.
 

@@ -167,7 +167,7 @@ ol.coach li{margin-bottom:10px}
     <div class="row">
       <label>Buyer <select id="persona"></select></label>
       <label>Difficulty <select id="diff"><option>Guarded</option><option selected>Skeptical</option><option>Hostile</option></select></label>
-      <label>Your turns <select id="max"><option>3</option><option selected>4</option><option>5</option></select></label>
+      <label>Your turns <select id="max"><option>3</option><option selected>4</option><option>5</option><option>6</option><option>8</option></select></label>
     </div>
     <div class="brief" id="brief"></div>
     <div id="focusline"></div>
@@ -582,7 +582,12 @@ const COACH_CODE='sovereignai'; // checked case-insensitively. Visible in page s
 
 const L=[{k:'M',l:'Metrics'},{k:'E',l:'Economic buyer'},{k:'Dc',l:'Decision criteria'},{k:'Dp',l:'Decision process'},{k:'P',l:'Paper process'},{k:'I',l:'Identify pain'},{k:'Ch',l:'Champion'},{k:'Co',l:'Competition'}];
 const ST=['Missed','Partial','Covered'];
-const DIFF={Guarded:'Answer fairly once a relevant question is asked. Moderately patient. You may share up to two concrete details when a question is specific.',Skeptical:'Make the seller give you a reason before you share anything. Challenge at least one claim. Fairly short replies. Share at most one concrete detail per reply.',Hostile:'Short replies under 40 words. Time pressure. Say you have other options, but name no others unless asked. Reveal hidden facts only to excellent, precise questions, one detail at a time.'};
+const DIFF={
+  Guarded:'Patient and fair. Answer a relevant question once it is asked. You may share up to two concrete details when a question is specific.',
+  Skeptical:'Guarded and doubtful. Share at most one concrete detail per reply. If the seller ignores a question you asked, or makes a claim without proof, push back first ("You haven\u2019t answered my question" or "How exactly?") and share nothing new in that reply. Challenge at least one claim during the call.',
+  Hostile:'Impatient and short of time. Share at most one concrete detail per reply, and only when the question is precise and well earned. Refuse at least one question during the call. If the seller asks you to tell them everything, or pitches without asking, refuse and remind them of the time. Say you have other options, but name no others unless asked.'};
+// Sentence limit per reply, enforced by the app after Cohere replies.
+const MAXSENT={Guarded:4,Skeptical:3,Hostile:2};
 const show=k=>k[0];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -619,7 +624,7 @@ You opened the meeting by saying: "${st.turns[0].text}"
 HARD RULES, which override everything above:
 1. Never invent facts. Use only the numbers, names, dates, budgets, committees and people in your brief. If the seller asks for a figure or detail you don't have, say you'd need to check, or that you won't share it in a first meeting.
 2. Each reply answers only the one question you choose, shares no more details than your difficulty allows, then stops. Never list several facts, stakeholders or steps at once.
-3. 1 to 4 spoken sentences, no stage directions, no name label.`;
+3. No more than ${MAXSENT[st.diff]} spoken sentences, no stage directions, no name label.`;
 }
 function scorePrompt(){
   const b=B(),f=b.facts;
@@ -751,8 +756,8 @@ function start(){
   $('report').hidden=true;$('status').textContent='';showCall();tiles();log();$('say').focus();
 }
 const SLOW_MS=30000;
-// Backstop for the buyer's 1-to-4-sentence rule: keep at most 4 sentences.
-function trimReply(t){
+// Backstop for the sentence rule: keep at most the difficulty's sentence limit.
+function trimReply(t,max){
   const txt=String(t||'').trim(),ABBR=/\b(Mr|Ms|Mrs|Dr|Sr|Jr|St|vs|etc|e\.g|i\.e|Inc|Ltd)\.$/i;
   let n=0;
   for(let i=0;i<txt.length;i++){
@@ -760,7 +765,7 @@ function trimReply(t){
     let j=i;while(j+1<txt.length&&'.!?"\u201d\u2019)'.includes(txt[j+1]))j++;
     if(j+1<txt.length&&!/\s/.test(txt[j+1]))continue;          // 7.5, e.g. mid-word
     if(txt[i]==='.'&&ABBR.test(txt.slice(Math.max(0,i-5),i+1)))continue;
-    if(++n===4)return txt.slice(0,j+1).trim();
+    if(++n===max)return txt.slice(0,j+1).trim();
     i=j;
   }
   return txt;
@@ -777,7 +782,7 @@ async function buyerTurn(){
   const msgs=[{role:'system',content:buyerSystem()}].concat(st.turns.slice(1).map(t=>({role:t.who==='seller'?'user':'assistant',content:t.text})));
   const me={ctrl:new AbortController(),retry:false};pending=me;
   me.timer=setTimeout(()=>{if(pending===me)banner('Cohere is taking longer than usual. You can keep waiting or try again.',true)},SLOW_MS);
-  try{const reply=await cohere(msgs,{temperature:0.6,signal:me.ctrl.signal});if(pending!==me)return;st.turns.push({who:'buyer',text:trimReply(reply)||'\u2026'});unbanner()}
+  try{const reply=await cohere(msgs,{temperature:0.6,signal:me.ctrl.signal});if(pending!==me)return;st.turns.push({who:'buyer',text:trimReply(reply,MAXSENT[st.diff])||'\u2026'});unbanner()}
   catch(e){
     if(me.retry)return; // a fresh attempt has already started
     if(pending!==me)return;
