@@ -10,11 +10,11 @@ One file, `index.html`. No server, no database. You type your own Cohere key int
 
 | Buyer | Company | Code block | Lines |
 |---|---|---|---|
-| Director Han Seo-yeon, Head of Digital Transformation | Saebit Bank, Seoul | `BUYERS.kr` | 267–287 |
-| Ms. Rachel Tan, Head of Claims and Customer Operations | Harbourline General Insurance, Singapore | `BUYERS.sg` | 288–308 |
-| Mr. Kenta Nakamura, General Manager, Quality Assurance | Aokawa Precision Works, Nagoya | `BUYERS.jp` | 309–329 |
+| Director Han Seo-yeon, Head of Digital Transformation | Saebit Bank, Seoul | `BUYERS.kr` | 266–286 |
+| Ms. Rachel Tan, Head of Claims and Customer Operations | Harbourline General Insurance, Singapore | `BUYERS.sg` | 287–307 |
+| Mr. Kenta Nakamura, General Manager, Quality Assurance | Aokawa Precision Works, Nagoya | `BUYERS.jp` | 308–328 |
 
-Each block holds the buyer's role, situation, style, opening lines by difficulty, the 8 hidden facts (one per MEDDPICC letter) and sources. In the code the letters are labelled M, E, Dc (Decision criteria), Dp (Decision process), P, I, Ch (Champion) and Co (Competition). The ideal question per letter for each buyer (`IDEAL`, Coach view only) is at lines 337–366. Sample calls are at lines 372–580, five per buyer. The prompts are built from these blocks: `buyerSystem` (the buyer), `scorePrompt` (the scorer, which sees the hidden facts) and `coachPrompt` (the coach, which doesn't).
+Each block holds the buyer's role, situation, style, opening lines by difficulty, the 8 hidden facts (one per MEDDPICC letter) and sources. In the code the letters are labelled M, E, Dc (Decision criteria), Dp (Decision process), P, I, Ch (Champion) and Co (Competition). The ideal question per letter for each buyer (`IDEAL`, Coach view only) is at lines 336–365. Sample calls are at lines 371–579, five per buyer. The prompts are built from these blocks: `buyerSystem` (the buyer), `scorePrompt` (the scorer, which sees the hidden facts) and `coachPrompt` (the coach, which doesn't).
 
 ## How it works
 
@@ -29,8 +29,8 @@ A 4-turn run uses about 6 Cohere calls. Sample sessions use none. The free trial
 
 - **Sample sessions.** Five saved calls per buyer, from weak (1–2/16) to complete (16/16). "Play sample session" and "Next sample" show them in random order, with no repeats until all five have played, then a new random round starts. They work offline.
 - **History.** A collapsed panel above How it works, with your last 20 scored calls, kept in this browser. Open, download as text, or delete. Open is paused during a live call.
-- **Buyer guardrails.** Buyers may not invent numbers or facts outside their brief, share no more than their difficulty allows, and replies are length-capped.
-- **Slow replies.** If Cohere takes more than 30 seconds, a banner offers Try again, which resends your last line.
+- **Buyer guardrails.** Buyers may not invent numbers or facts outside their brief, share no more than their difficulty allows, and the app trims any reply longer than 4 sentences.
+- **Slow replies and errors.** If Cohere takes more than 30 seconds, a notice above the typing box offers Try again, which resends your last line. Any Cohere error shows in the same place, in Cohere's own words, and your line goes back in the box.
 - **Coach view.** Footer button, code-gated. Shows each buyer's brief, hidden facts, the ideal question per letter, a model 16/16 call and sources. The code sits in the page source, so it stops casual peeking during practice but isn't real security. For a real rollout, buyer briefs would live server-side.
 
 **Key handling.** The key is typed on screen and kept for that browser tab only, unless "Remember on this device" is ticked. It's only ever sent to api.cohere.com and is never in this file or the repo.

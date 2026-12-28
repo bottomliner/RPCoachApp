@@ -49,14 +49,14 @@ header p{margin:8px 0 0;max-width:62ch;color:#E6F2EE}
 header .tag{background:var(--coral);color:#17171C}
 #runs{color:#CFE5DE;font-size:13px}
 
-#banner{margin-bottom:14px;padding:12px 14px;border-radius:14px;border:1px solid var(--no);background:var(--card);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+#banner{margin:0 0 12px;padding:12px 14px;border-radius:14px;border:1px solid var(--no);background:var(--card);display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 #banner span{flex:1 1 240px}
 
 main.wrap{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:24px}
 @media(max-width:900px){main.wrap{grid-template-columns:minmax(0,1fr)}}
 .brief{background:var(--stone);border-radius:12px;padding:12px 14px;font-size:15px;margin:12px 0}
 #focusline{font-size:14px;color:var(--green);font-weight:600}
-details.key summary,details.hist summary{cursor:pointer;font-weight:600;min-height:32px}
+details.key summary{cursor:pointer;font-weight:600;min-height:32px}
 .keyrow{display:flex;gap:8px;flex-wrap:wrap}.keyrow input{flex:1 1 220px}
 .check{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mut);margin-top:8px}
 .check input{min-height:auto;width:18px;height:18px}
@@ -146,9 +146,7 @@ ol.coach li{margin-bottom:10px}
   <div><span class="tag">Runs on Cohere Command A+</span><div id="runs"></div></div>
 </div></header>
 
-<div class="band" style="padding-bottom:0"><div class="wrap">
-  <div id="banner" hidden><span id="bannertext"></span><button id="bannerretry" hidden>Try again</button><button id="bannersample">Load sample session</button></div>
-</div></div>
+
 
 <main class="wrap band">
 <section>
@@ -181,6 +179,7 @@ ol.coach li{margin-bottom:10px}
   <div id="call" class="panel" hidden>
     <div class="top"><h2 style="font-size:21px" id="calltitle"></h2><span id="turns"></span></div>
     <div id="log" aria-live="polite"></div>
+    <div id="banner" role="alert" hidden><span id="bannertext"></span><button id="bannerretry" hidden>Try again</button><button id="bannersample">Load sample session</button></div>
     <div id="composer">
       <textarea id="say" placeholder="Your next line. Enter sends, Shift+Enter for a new line."></textarea>
       <div class="btns"><button class="pri" id="send">Send</button><button id="end">End and score</button></div>
@@ -679,7 +678,6 @@ async function cohere(messages,opts={}){
   const key=getKey();
   if(!key){const e=new Error('nokey');e.kind='nokey';throw e}
   const body={model:$('model').value.trim()||'command-a-plus-05-2026',messages,temperature:opts.temperature??0.6};
-  if(opts.maxTokens)body.max_tokens=opts.maxTokens;
   if(opts.json)body.response_format={type:'json_object'};
   let r;
   try{r=await fetch('https://api.cohere.com/v2/chat',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:opts.signal})}
@@ -687,12 +685,15 @@ async function cohere(messages,opts={}){
   const data=await r.json().catch(()=>({}));
   if(!r.ok){
     if(opts.json&&r.status===400)return cohere(messages,{...opts,json:false});
-    const x=new Error(data.message||('HTTP '+r.status));x.kind=r.status===401?'auth':r.status===429?'rate':'api';throw x}
+    const x=new Error(data.message||'no message');x.status=r.status;x.kind=r.status===401?'auth':r.status===429?'rate':'api';throw x}
   const parts=(data.message&&data.message.content)||[];
   return parts.filter(p=>p.type==='text').map(p=>p.text).join('').trim();
 }
-function errText(e){return {nokey:'Add your Cohere key first (top of the setup card).',auth:'Cohere rejected the key. Check it or paste a fresh trial key.',rate:'Cohere\u2019s trial limit was hit. Wait a minute and try again.',network:'Can\u2019t reach Cohere. Check the Wi-Fi.'}[e.kind]||('Cohere returned an error: '+e.message)}
-function banner(t,retry){$('bannertext').textContent=t;$('bannerretry').hidden=!retry;$('banner').hidden=false}
+function errText(e){
+  const plain={nokey:'Add your Cohere key first (top of the setup card).',auth:'Cohere rejected the key. Check it or paste a fresh trial key.',rate:'Cohere\u2019s trial limit was hit. Wait a minute and try again.',network:'Can\u2019t reach Cohere. Check the Wi-Fi.',api:'Cohere returned an error.'}[e.kind]||'Something went wrong.';
+  return e.status?`${plain} (Cohere said: ${e.status}, ${e.message})`:plain;
+}
+function banner(t,retry){$('bannertext').textContent=t;$('bannerretry').hidden=!retry;$('banner').hidden=false;$('banner').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function unbanner(){$('banner').hidden=true}
 $('test').addEventListener('click',async()=>{
   saveKey();keyMsg('Testing\u2026');$('test').disabled=true;
@@ -750,6 +751,20 @@ function start(){
   $('report').hidden=true;$('status').textContent='';showCall();tiles();log();$('say').focus();
 }
 const SLOW_MS=30000;
+// Backstop for the buyer's 1-to-4-sentence rule: keep at most 4 sentences.
+function trimReply(t){
+  const txt=String(t||'').trim(),ABBR=/\b(Mr|Ms|Mrs|Dr|Sr|Jr|St|vs|etc|e\.g|i\.e|Inc|Ltd)\.$/i;
+  let n=0;
+  for(let i=0;i<txt.length;i++){
+    if(!'.!?'.includes(txt[i]))continue;
+    let j=i;while(j+1<txt.length&&'.!?"\u201d\u2019)'.includes(txt[j+1]))j++;
+    if(j+1<txt.length&&!/\s/.test(txt[j+1]))continue;          // 7.5, e.g. mid-word
+    if(txt[i]==='.'&&ABBR.test(txt.slice(Math.max(0,i-5),i+1)))continue;
+    if(++n===4)return txt.slice(0,j+1).trim();
+    i=j;
+  }
+  return txt;
+}
 let pending=null; // the buyer reply in flight: {ctrl, timer, retry}
 async function send(){
   const text=$('say').value.trim();
@@ -762,7 +777,7 @@ async function buyerTurn(){
   const msgs=[{role:'system',content:buyerSystem()}].concat(st.turns.slice(1).map(t=>({role:t.who==='seller'?'user':'assistant',content:t.text})));
   const me={ctrl:new AbortController(),retry:false};pending=me;
   me.timer=setTimeout(()=>{if(pending===me)banner('Cohere is taking longer than usual. You can keep waiting or try again.',true)},SLOW_MS);
-  try{const reply=await cohere(msgs,{temperature:0.6,maxTokens:160,signal:me.ctrl.signal});if(pending!==me)return;st.turns.push({who:'buyer',text:reply||'\u2026'});unbanner()}
+  try{const reply=await cohere(msgs,{temperature:0.6,signal:me.ctrl.signal});if(pending!==me)return;st.turns.push({who:'buyer',text:trimReply(reply)||'\u2026'});unbanner()}
   catch(e){
     if(me.retry)return; // a fresh attempt has already started
     if(pending!==me)return;
