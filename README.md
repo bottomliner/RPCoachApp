@@ -30,6 +30,7 @@ A 4-turn run uses about 6 Cohere calls. Sample sessions use none. The free trial
 - **Sample sessions.** Five saved calls per buyer, from weak (1–2/16) to complete (16/16). "Play sample session" and "Next sample" show them in random order, with no repeats until all five have played, then a new random round starts. They work offline.
 - **History.** A collapsed panel above How it works, with your last 20 scored calls, kept in this browser. Open, download as text, or delete. Open is paused during a live call.
 - **Buyer guardrails.** Buyers may not invent numbers or facts outside their brief, share no more than their difficulty allows, and replies are length-capped.
+- **Slow replies.** If Cohere takes more than 30 seconds, a banner offers Try again, which resends your last line.
 - **Coach view.** Footer button, code-gated. Shows each buyer's brief, hidden facts, the ideal question per letter, a model 16/16 call and sources. The code sits in the page source, so it stops casual peeking during practice but isn't real security. For a real rollout, buyer briefs would live server-side.
 
 **Key handling.** The key is typed on screen and kept for that browser tab only, unless "Remember on this device" is ticked. It's only ever sent to api.cohere.com and is never in this file or the repo.

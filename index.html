@@ -70,8 +70,8 @@ details.key summary,details.hist summary{cursor:pointer;font-weight:600;min-heig
 .buyer{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
 .seller{background:var(--coralsoft);align-self:flex-end;border-bottom-right-radius:4px}
 .typing{color:var(--mut);display:flex;align-items:center;gap:10px}
-.dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bob 1.2s infinite ease-in-out}
-.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+.tdots{display:inline-flex;gap:4px;align-items:center}.tdots i{display:block;width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bob 1.2s infinite ease-in-out}
+.tdots i:nth-child(2){animation-delay:.15s}.tdots i:nth-child(3){animation-delay:.3s}
 @keyframes bob{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
 .scoring{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
 .spin{width:24px;height:24px;border-radius:50%;border:3px solid var(--coralsoft);border-top-color:var(--coral);animation:rot .9s linear infinite;flex:none}
@@ -147,7 +147,7 @@ ol.coach li{margin-bottom:10px}
 </div></header>
 
 <div class="band" style="padding-bottom:0"><div class="wrap">
-  <div id="banner" hidden><span id="bannertext"></span><button id="bannersample">Load sample session</button></div>
+  <div id="banner" hidden><span id="bannertext"></span><button id="bannerretry" hidden>Try again</button><button id="bannersample">Load sample session</button></div>
 </div></div>
 
 <main class="wrap band">
@@ -682,8 +682,8 @@ async function cohere(messages,opts={}){
   if(opts.maxTokens)body.max_tokens=opts.maxTokens;
   if(opts.json)body.response_format={type:'json_object'};
   let r;
-  try{r=await fetch('https://api.cohere.com/v2/chat',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})}
-  catch(e){const x=new Error('network');x.kind='network';throw x}
+  try{r=await fetch('https://api.cohere.com/v2/chat',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body),signal:opts.signal})}
+  catch(e){const x=new Error(e&&e.name==='AbortError'?'abort':'network');x.kind=e&&e.name==='AbortError'?'abort':'network';throw x}
   const data=await r.json().catch(()=>({}));
   if(!r.ok){
     if(opts.json&&r.status===400)return cohere(messages,{...opts,json:false});
@@ -692,7 +692,7 @@ async function cohere(messages,opts={}){
   return parts.filter(p=>p.type==='text').map(p=>p.text).join('').trim();
 }
 function errText(e){return {nokey:'Add your Cohere key first (top of the setup card).',auth:'Cohere rejected the key. Check it or paste a fresh trial key.',rate:'Cohere\u2019s trial limit was hit. Wait a minute and try again.',network:'Can\u2019t reach Cohere. Check the Wi-Fi.'}[e.kind]||('Cohere returned an error: '+e.message)}
-function banner(t){$('bannertext').textContent=t;$('banner').hidden=false}
+function banner(t,retry){$('bannertext').textContent=t;$('bannerretry').hidden=!retry;$('banner').hidden=false}
 function unbanner(){$('banner').hidden=true}
 $('test').addEventListener('click',async()=>{
   saveKey();keyMsg('Testing\u2026');$('test').disabled=true;
@@ -731,7 +731,7 @@ function log(){
   $('calltitle').innerHTML=`${esc(b.company)}, ${esc(b.city)} ${st.mode==='sample'?'<span class="tag">Sample</span>':st.mode==='saved'?'<span class="tag g">Saved call</span>':''}`;
   $('turns').textContent=ro?`${sellerTurns()} turns`:`Your turns ${sellerTurns()} of ${st.max}`;
   const fx=st.mode==='live'&&st.focus.length?st.focus.map(k=>L.find(x=>x.k===k).l).join(' and '):'';
-  $('log').innerHTML=(fx?`<div class="drillcard">This drill: uncover ${esc(fx)}. The buyer will guard these harder.</div>`:'')+st.turns.map(t=>`<div class="msg ${t.who}"><span class="who">${t.who==='buyer'?esc(b.short):'You'}</span>${esc(t.text)}</div>`).join('')+(st.busy&&!st.ended?`<div class="msg buyer typing"><span>${esc(b.short)} is typing</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`:'');
+  $('log').innerHTML=(fx?`<div class="drillcard">This drill: uncover ${esc(fx)}. The buyer will guard these harder.</div>`:'')+st.turns.map(t=>`<div class="msg ${t.who}"><span class="who">${t.who==='buyer'?esc(b.short):'You'}</span>${esc(t.text)}</div>`).join('')+(st.busy&&!st.ended?`<div class="msg buyer typing"><span>${esc(b.short)} is typing</span><span class="tdots" aria-hidden="true"><i></i><i></i><i></i></span></div>`:'');
   $('log').scrollTop=$('log').scrollHeight;
   const done=st.ended||sellerTurns()>=st.max||ro;
   $('send').disabled=st.busy||done;$('say').disabled=st.busy||done;$('end').disabled=st.busy||st.ended||ro;
@@ -749,16 +749,35 @@ function start(){
   st.turns=[{who:'buyer',text:B().open[st.diff]}];
   $('report').hidden=true;$('status').textContent='';showCall();tiles();log();$('say').focus();
 }
+const SLOW_MS=30000;
+let pending=null; // the buyer reply in flight: {ctrl, timer, retry}
 async function send(){
   const text=$('say').value.trim();
   if(!text||st.busy||st.mode!=='live')return;
-  st.turns.push({who:'seller',text});$('say').value='';st.busy=true;unbanner();log();
+  st.turns.push({who:'seller',text});$('say').value='';
+  buyerTurn();
+}
+async function buyerTurn(){
+  st.busy=true;unbanner();log();
   const msgs=[{role:'system',content:buyerSystem()}].concat(st.turns.slice(1).map(t=>({role:t.who==='seller'?'user':'assistant',content:t.text})));
-  try{const reply=await cohere(msgs,{temperature:0.6,maxTokens:160});st.turns.push({who:'buyer',text:reply||'\u2026'})}
-  catch(e){st.turns.pop();$('say').value=text;banner(errText(e)+' Your line is back in the box.')}
-  st.busy=false;log();
+  const me={ctrl:new AbortController(),retry:false};pending=me;
+  me.timer=setTimeout(()=>{if(pending===me)banner('Cohere is taking longer than usual. You can keep waiting or try again.',true)},SLOW_MS);
+  try{const reply=await cohere(msgs,{temperature:0.6,maxTokens:160,signal:me.ctrl.signal});if(pending!==me)return;st.turns.push({who:'buyer',text:reply||'\u2026'});unbanner()}
+  catch(e){
+    if(me.retry)return; // a fresh attempt has already started
+    if(pending!==me)return;
+    const last=st.turns.pop();$('say').value=last?last.text:'';banner(errText(e)+' Your line is back in the box.');
+  }
+  finally{clearTimeout(me.timer)}
+  if(pending!==me)return;
+  pending=null;st.busy=false;log();
   if(sellerTurns()>=st.max&&st.turns[st.turns.length-1].who==='buyer')score();
 }
+$('bannerretry').addEventListener('click',()=>{
+  if(!pending||!st.busy)return;
+  const old=pending;old.retry=true;pending=null;clearTimeout(old.timer);old.ctrl.abort();
+  buyerTurn();
+});
 function parseJSON(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');return JSON.parse(text.slice(s,e+1))}
 function scoringCard(step){$('rbody').hidden=true;$('rtitle').textContent='Scoring your call';$('rsum').innerHTML=`<span class="scoring"><span class="spin" aria-hidden="true"></span><span><b>${step===1?'Step 1 of 2: scoring each letter':'Step 2 of 2: writing your coaching'}</b><br><span class="mut small">Cohere is reading the transcript. Usually 5 to 15 seconds per step.</span></span></span>`}
 async function score(){
