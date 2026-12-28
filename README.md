@@ -1,46 +1,58 @@
 # MEDDPICC Roleplay Coach
 
-A prototype I built with AI help. An AI buyer, running on Cohere Command A+, plays a skeptical head of digital at a fictional Korean bank. The seller has 3 to 5 turns of discovery. Then a second Cohere call scores the call against MEDDPICC, with evidence, 2 or 3 coaching points and a next drill.
+A prototype I built with AI help. Not affiliated with Cohere.
+
+An AI buyer, running on Cohere Command A+, plays a skeptical enterprise buyer. The seller has 3 to 5 turns of typed discovery. Then a second Cohere call scores the call against MEDDPICC, with evidence, 2 or 3 coaching points and a next drill.
 
 One file, `index.html`. No server, no database. You type your own Cohere key into the page and it stays in your browser.
 
+## Buyers (all fictional)
+
+| Buyer | Company | Code block | Lines |
+|---|---|---|---|
+| Director Han Seo-yeon, Head of Digital Transformation | Saebit Bank, Seoul | `BUYERS.kr` | 253–273 |
+| Ms. Rachel Tan, Head of Claims and Customer Operations | Harbourline General Insurance, Singapore | `BUYERS.sg` | 274–294 |
+| Mr. Kenta Nakamura, General Manager, Quality Assurance | Aokawa Precision Works, Nagoya | `BUYERS.jp` | 295–315 |
+
+Each block holds the buyer's role, situation, style, opening lines by difficulty, the 8 hidden facts (one per MEDDPICC letter) and sources. In the code the letters are labelled M, E, Dc (Decision criteria), Dp (Decision process), P, I, Ch (Champion) and Co (Competition). The ideal question per letter for each buyer (`IDEAL`, Coach view only) is at lines 323–352. Sample calls are at lines 358–566, five per buyer. The buyer and scoring prompts are built from these blocks (`buyerSystem` at line 583, `scorePrompt` at line 606).
+
 ## How it works
 
-1. **Buyer prompt.** Cohere plays Director Han from a written brief: her role, the bank's situation, and eight hidden facts, one per MEDDPICC letter. She reveals a fact only when the seller asks a good, specific question.
-2. **Scoring prompt.** When the call ends, a separate Cohere call reads the transcript against a rubric. It returns Covered, Partial or Missed for each letter, quoting the seller line that earned it.
-3. **Human review.** The seller or coach can override any score before locking it. The AI suggests, a person decides.
-4. **Next drill.** The scorer picks the weakest letters. Starting the drill tells the buyer to guard those harder.
+1. **Buyer prompt.** Cohere plays the buyer from their block. A hidden fact comes out only when the seller asks a good, specific question.
+2. **Scoring prompt.** A separate Cohere call reads the transcript against a rubric and returns Covered, Partial or Missed per letter, quoting the seller line that earned it. Coaching may only use what came up in the call, so missed facts stay hidden for the next drill.
+3. **Human review.** The seller or coach can override any score before locking it.
+4. **Next drill.** The scorer picks the weakest letters, and starting the drill tells the buyer to guard those harder.
 
-Each buyer reply is one call to the Cohere Chat API (v2), and scoring is one more, so a 4-turn run uses about 5 calls. The free trial key allows 1,000 calls a month.
+A 4-turn run uses about 5 Cohere calls. Sample sessions use none. The free trial key allows 1,000 calls a month.
 
-**Key handling.** The key is typed on screen. By default it's kept for that browser tab only. "Remember on this device" keeps it in that browser's local storage. It's only ever sent to api.cohere.com and is never in this file or the repo.
+## Other features
 
-## Put it on GitHub Pages
+- **Sample sessions.** Five saved calls per buyer, from weak (1–2/16) to complete (16/16). "Play sample session" and "Next sample" rotate through them. They work offline.
+- **History.** Your last 20 scored calls, kept in this browser. Open, download as text, or delete.
+- **Coach view.** Footer button, code-gated. Shows each buyer's brief, hidden facts, the ideal question per letter, a model 16/16 call and sources. The code sits in the page source, so it stops casual peeking during practice but isn't real security. For a real rollout, buyer briefs would live server-side.
 
-1. On github.com, click **New repository**. Name it `meddpicc-coach`, set it to **Public**, tick **Add a README**, then create it.
-2. Click **Add file → Upload files**. Drag in `index.html` and this `README.md` (replace the auto-made one). Click **Commit changes**.
-3. Go to **Settings → Pages**. Under Source, pick **Deploy from a branch**, choose **main** and **/ (root)**, then **Save**.
-4. Wait 1 to 2 minutes, then refresh the Pages screen. Your link appears at the top, e.g. `https://yourusername.github.io/meddpicc-coach/`.
-5. Open the link on your laptop and your phone. Paste your Cohere trial key, press **Test**, and run one call.
+**Key handling.** The key is typed on screen and kept for that browser tab only, unless "Remember on this device" is ticked. It's only ever sent to api.cohere.com and is never in this file or the repo.
 
-To update later, upload a new `index.html` over the old one in the same repo. Pages refreshes in about a minute.
+## Update on GitHub Pages
+
+1. Open the `RPCoachApp` repo and click **Add file → Upload files**.
+2. Drag in `index.html` and `README.md`. GitHub replaces the old ones.
+3. Click **Commit changes**, wait about a minute, then refresh your app link.
 
 ## 2-minute demo path
 
-Before the call: open the link, make sure the key test says Connected, set Skeptical and 3 turns. Keep a second tab open on the sample session in case Wi-Fi or the API fails.
+Before the call: open the link, check the key test says Connected, pick a buyer, Skeptical, 3 turns. Keep a second tab on a sample session in case Wi-Fi or the API fails.
 
 - **0:00–0:15 — Why.** "Discovery is where deals are won or lost, and sellers rarely get to practise it safely. This gives a seller a realistic buyer, on Cohere's own model, and scores them against MEDDPICC."
-- **0:15–1:15 — Live call.** Start the call. Ask 3 discovery questions. Point out when Director Han holds back until the question is specific.
-- **1:15–1:45 — Scorecard.** Show the 8 tiles, then one row with its evidence quote. "Every score points to the seller line that earned it, so the coaching conversation is about evidence, not opinion."
-- **1:45–2:00 — Next drill and scale.** Show the override and the next drill. "For a team, each seller runs a drill a week, and the enablement lead looks at which letters the whole team misses."
+- **0:15–1:15 — Live call.** Ask 3 discovery questions. Point out when the buyer holds back until a question is specific.
+- **1:15–1:45 — Scorecard.** Show the 8 tiles, then one row with its evidence quote. "Every score points to the seller line that earned it, so coaching is about evidence, not opinion."
+- **1:45–2:00 — Scale.** Show the override, the next drill and the buyer list. "Each buyer is one block of text, so enablement can add a new industry or region in about an hour."
 
-**If something fails:** press **Load sample session** in the error banner, or **Play sample session** on the setup card. It's a saved call plus its scorecard, works offline, and is labelled Sample.
+**If something fails:** press **Load sample session** in the error banner, or **Play sample session** on the setup card.
 
 ## Limits I'd name if asked
 
-- It's a prototype on a free trial key, not production. Trial keys aren't for commercial use.
-- One buyer persona so far. Others are greyed out.
+- A prototype on a free trial key, not production. Trial keys aren't for commercial use.
 - Scores come from a language model, so they can be wrong. That's why the override exists.
-- Nothing is saved centrally. Run history stays in one browser.
-
-Hanbit Bank and Director Han are fictional. Cohere product facts come from public sources as of Dec 2026.
+- History stays in one browser and doesn't sync between devices.
+- Buyer briefs are readable in the page source.
