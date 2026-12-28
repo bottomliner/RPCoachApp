@@ -10,25 +10,26 @@ One file, `index.html`. No server, no database. You type your own Cohere key int
 
 | Buyer | Company | Code block | Lines |
 |---|---|---|---|
-| Director Han Seo-yeon, Head of Digital Transformation | Saebit Bank, Seoul | `BUYERS.kr` | 253–273 |
-| Ms. Rachel Tan, Head of Claims and Customer Operations | Harbourline General Insurance, Singapore | `BUYERS.sg` | 274–294 |
-| Mr. Kenta Nakamura, General Manager, Quality Assurance | Aokawa Precision Works, Nagoya | `BUYERS.jp` | 295–315 |
+| Director Han Seo-yeon, Head of Digital Transformation | Saebit Bank, Seoul | `BUYERS.kr` | 267–287 |
+| Ms. Rachel Tan, Head of Claims and Customer Operations | Harbourline General Insurance, Singapore | `BUYERS.sg` | 288–308 |
+| Mr. Kenta Nakamura, General Manager, Quality Assurance | Aokawa Precision Works, Nagoya | `BUYERS.jp` | 309–329 |
 
-Each block holds the buyer's role, situation, style, opening lines by difficulty, the 8 hidden facts (one per MEDDPICC letter) and sources. In the code the letters are labelled M, E, Dc (Decision criteria), Dp (Decision process), P, I, Ch (Champion) and Co (Competition). The ideal question per letter for each buyer (`IDEAL`, Coach view only) is at lines 323–352. Sample calls are at lines 358–566, five per buyer. The buyer and scoring prompts are built from these blocks (`buyerSystem` at line 583, `scorePrompt` at line 606).
+Each block holds the buyer's role, situation, style, opening lines by difficulty, the 8 hidden facts (one per MEDDPICC letter) and sources. In the code the letters are labelled M, E, Dc (Decision criteria), Dp (Decision process), P, I, Ch (Champion) and Co (Competition). The ideal question per letter for each buyer (`IDEAL`, Coach view only) is at lines 337–366. Sample calls are at lines 372–580, five per buyer. The prompts are built from these blocks: `buyerSystem` (the buyer), `scorePrompt` (the scorer, which sees the hidden facts) and `coachPrompt` (the coach, which doesn't).
 
 ## How it works
 
 1. **Buyer prompt.** Cohere plays the buyer from their block. A hidden fact comes out only when the seller asks a good, specific question.
-2. **Scoring prompt.** A separate Cohere call reads the transcript against a rubric and returns Covered, Partial or Missed per letter, quoting the seller line that earned it. Coaching may only use what came up in the call, so missed facts stay hidden for the next drill.
+2. **Scoring, in two steps.** First, a scorer call reads the transcript against the buyer's hidden facts and returns Covered, Partial or Missed per letter, quoting the seller line that earned it. Second, a coach call writes the summary, the reason for each score, the coaching points and the next drill from the transcript and scores only. The coach never sees the hidden facts, so it can't leak them.
 3. **Human review.** The seller or coach can override any score before locking it.
 4. **Next drill.** The scorer picks the weakest letters, and starting the drill tells the buyer to guard those harder.
 
-A 4-turn run uses about 5 Cohere calls. Sample sessions use none. The free trial key allows 1,000 calls a month.
+A 4-turn run uses about 6 Cohere calls. Sample sessions use none. The free trial key allows 1,000 calls a month.
 
 ## Other features
 
 - **Sample sessions.** Five saved calls per buyer, from weak (1–2/16) to complete (16/16). "Play sample session" and "Next sample" show them in random order, with no repeats until all five have played, then a new random round starts. They work offline.
-- **History.** Your last 20 scored calls, kept in this browser. Open, download as text, or delete.
+- **History.** A collapsed panel above How it works, with your last 20 scored calls, kept in this browser. Open, download as text, or delete. Open is paused during a live call.
+- **Buyer guardrails.** Buyers may not invent numbers or facts outside their brief, share no more than their difficulty allows, and replies are length-capped.
 - **Coach view.** Footer button, code-gated. Shows each buyer's brief, hidden facts, the ideal question per letter, a model 16/16 call and sources. The code sits in the page source, so it stops casual peeking during practice but isn't real security. For a real rollout, buyer briefs would live server-side.
 
 **Key handling.** The key is typed on screen and kept for that browser tab only, unless "Remember on this device" is ticked. It's only ever sent to api.cohere.com and is never in this file or the repo.

@@ -69,7 +69,14 @@ details.key summary,details.hist summary{cursor:pointer;font-weight:600;min-heig
 .msg .who{display:block;font-size:12px;font-weight:600;color:var(--mut);margin-bottom:2px}
 .buyer{background:var(--bg);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
 .seller{background:var(--coralsoft);align-self:flex-end;border-bottom-right-radius:4px}
-.typing{color:var(--mut);font-style:italic}
+.typing{color:var(--mut);display:flex;align-items:center;gap:10px}
+.dots{display:inline-flex;gap:4px}.dots i{width:7px;height:7px;border-radius:50%;background:var(--mut);animation:bob 1.2s infinite ease-in-out}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes bob{0%,60%,100%{transform:translateY(0);opacity:.4}30%{transform:translateY(-5px);opacity:1}}
+.scoring{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.spin{width:24px;height:24px;border-radius:50%;border:3px solid var(--coralsoft);border-top-color:var(--coral);animation:rot .9s linear infinite;flex:none}
+@keyframes rot{to{transform:rotate(360deg)}}
+.drillcard{background:var(--greensoft);color:var(--green);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:500}
 #composer{display:flex;gap:10px;align-items:flex-end;border-top:1px solid var(--line);padding-top:12px}
 #composer textarea{flex:1;min-height:76px;resize:vertical}
 #composer .btns{display:flex;flex-direction:column;gap:8px}
@@ -87,6 +94,7 @@ aside h2{font-size:21px}
 .s1 .dots i:first-child{background:var(--mid)}.s2 .dots i{background:var(--ok)}.s0 .dots i:first-child{background:var(--no)}
 
 #report{max-width:1240px;margin:auto}
+#rsum{margin:0 0 8px}
 #report h2{font-size:clamp(24px,3vw,32px);margin-bottom:6px}
 #report h3{font-size:20px;margin:24px 0 10px}
 table{width:100%;border-collapse:collapse;font-size:15px;background:var(--card);border-radius:14px;overflow:hidden}
@@ -107,7 +115,8 @@ ol.coach li{margin-bottom:10px}
 #histlist li span{flex:1 1 200px;font-size:14px}
 #histlist button{min-height:36px;padding:0 12px;font-size:14px}
 
-#how,#foot{max-width:1240px;margin:auto}
+#how,#foot,#histwrap{max-width:1240px;margin:auto}
+#histwrap details{border-top:1px solid var(--line);padding-top:12px}#histwrap summary{cursor:pointer;font-weight:600;min-height:32px}
 #how details{border-top:1px solid var(--line);padding-top:12px}
 #how summary{cursor:pointer;font-weight:600;min-height:32px}
 #how ol{padding-left:20px}
@@ -167,11 +176,6 @@ ol.coach li{margin-bottom:10px}
     <div class="acts"><button class="pri" id="start">Start the call</button><button id="sample">Play sample session</button></div>
     <p class="small mut">All buyers and companies are fictional. Cohere product facts come from public sources as of Dec 2026.</p>
 
-    <details class="hist" id="histbox">
-      <summary>History <span class="mut small" id="histcount"></span></summary>
-      <p class="small mut" style="margin:6px 0 0">Your last 20 scored calls, kept in this browser only.</p>
-      <ul id="histlist"></ul>
-    </details>
   </div>
 
   <div id="call" class="panel" hidden>
@@ -196,7 +200,8 @@ ol.coach li{margin-bottom:10px}
 
 <section id="report" class="band" hidden>
   <h2 id="rtitle">Call review</h2>
-  <p id="rsum"></p>
+  <div id="rsum"></div>
+  <div id="rbody">
   <h3>Score by letter</h3>
   <p class="small mut">Check each score against the quote. Change any you disagree with, then lock the review.</p>
   <table><thead><tr><th>Letter</th><th>AI</th><th>Yours</th><th>Evidence from your lines</th><th>Why</th></tr></thead><tbody id="rows"></tbody></table>
@@ -206,8 +211,17 @@ ol.coach li{margin-bottom:10px}
   <h3>Next drill</h3>
   <div class="drill" id="drill"></div>
   <div class="acts"><button class="coral" id="again">Start this drill</button><button id="copy">Copy transcript and review</button><button id="dl">Download</button><button id="nextsample" hidden>Next sample</button><button id="fresh">New call</button></div>
+  </div>
 </section>
 
+<section id="histwrap" class="band" style="padding-bottom:0">
+  <details class="hist" id="histbox">
+    <summary>History <span class="mut small" id="histcount"></span></summary>
+    <p class="small mut" style="margin:6px 0 0">Your last 20 scored calls, kept in this browser only.</p>
+    <p class="small" id="histnote" hidden style="color:var(--mid);margin:6px 0 0">Finish or end this call to open a saved one.</p>
+    <ul id="histlist"></ul>
+  </details>
+</section>
 <section id="how" class="band">
   <details>
     <summary>How it works</summary>
@@ -262,7 +276,7 @@ kr:{
   facts:{
     I:'SME loan file review takes about 3 working days per file and the backlog grew this year. The contact centre misses service targets every month-end. An earlier gen-AI pilot with a global cloud vendor was stopped because customer data would have left the bank\u2019s network.',
     M:'To justify spend: loan file review time cut by at least 40% and the month-end contact centre backlog halved within 12 months. The CFO tracks cost per file.',
-    E:'Deputy President Lee owns the digital budget. Director Han can sign up to KRW 500 million. Lee wants a business case, not a demo.',
+    E:'Deputy President Lee owns the digital budget. Director Han\u2019s own signing limit is KRW 500 million. That is a signing limit, not an approved budget: no budget is approved yet. Lee wants a business case, not a demo.',
     Dc:'Must run fully inside the bank (on-prem or air-gapped), Korean-language accuracy on financial documents, full audit logs, GPU cost and total cost of ownership, fit with Korea\u2019s network separation rules and supervisor expectations.',
     Dp:'8-week proof of concept, then IT security review, then Risk Committee, then the Board IT committee. Decision targeted for end of Q2.',
     P:'Purchases go through an approved SI partner acting as reseller. Legal and procurement take about 6 weeks. The new budget is set in January. New vendors complete a security questionnaire first.',
@@ -283,7 +297,7 @@ sg:{
   facts:{
     I:'Motor claims take about 14 working days to a first decision. Adjusters spend half their day reading police reports, workshop quotes and medical receipts. Complaints are rising, and more cases are escalating to FIDReC.',
     M:'Target: first decision within 7 working days and 30% fewer escalated complaints within a year. The COO tracks cost per claim and customer satisfaction.',
-    E:'The COO, Mr. Ong, holds the budget and wants payback within 18 months. Ms. Tan can approve up to SGD 300,000.',
+    E:'The COO, Mr. Ong, holds the budget and wants payback within 18 months. Ms. Tan\u2019s own signing limit is SGD 300,000. That is a signing limit, not an approved budget: no budget is approved yet.',
     Dc:'Data must stay in Singapore and meet MAS technology risk and outsourcing expectations. Adjusters keep the final decision, with a full audit trail. Must work with the existing claims system and with English and Chinese documents.',
     Dp:'A 6-week pilot on motor claims, then Technology Risk review, then the Board Risk Committee. The regional group office in Hong Kong also reviews. Decision by end of Q3.',
     P:'Vendors must be on the group\u2019s approved panel and pass a due diligence questionnaire. A material outsourcing may need MAS notification. Legal takes about 8 weeks. Budget is set in October.',
@@ -304,7 +318,7 @@ jp:{
   facts:{
     I:'Defect root-cause investigations take about 3 weeks each. Senior engineers are retiring and their knowledge goes with them. Past reports and manuals are in Japanese, spread across many file servers. A customer audit found issues last year.',
     M:'Target: root-cause investigation in 1 week, and 25% fewer repeat defects. The plant managers track customer claim costs.',
-    E:'Mr. Ishida, Executive Officer for Manufacturing, decides the budget in the annual plan. Mr. Nakamura can approve up to JPY 20 million.',
+    E:'Mr. Ishida, Executive Officer for Manufacturing, decides the budget in the annual plan. Mr. Nakamura\u2019s own signing limit is JPY 20 million. That is a signing limit, not an approved budget: no budget is approved yet.',
     Dc:'Accurate Japanese technical language, runs on-premise on the isolated factory network, handles scanned drawings and forms, support in Japanese through a local partner, and proof at another manufacturer.',
     Dp:'Consensus first: informal agreement with each department, then a 3-month PoC at one plant, then a ringi approval through QA, IT and plant managers, then the executive committee.',
     P:'Purchased through the long-standing Japanese SI partner. The fiscal year starts in April and budget is fixed around February. Vendors complete an IT security check sheet. Contract in Japanese.',
@@ -601,15 +615,20 @@ BEHAVIOUR: Push back on claims without proof. Ask "how exactly" questions. If th
 
 DIFFICULTY: ${st.diff}. ${DIFF[st.diff]}${focus}
 
-You opened the meeting by saying: "${st.turns[0].text}"`;
+You opened the meeting by saying: "${st.turns[0].text}"
+
+HARD RULES, which override everything above:
+1. Never invent facts. Use only the numbers, names, dates, budgets, committees and people in your brief. If the seller asks for a figure or detail you don't have, say you'd need to check, or that you won't share it in a first meeting.
+2. Each reply answers only the one question you choose, shares no more details than your difficulty allows, then stops. Never list several facts, stakeholders or steps at once.
+3. 1 to 4 spoken sentences, no stage directions, no name label.`;
 }
 function scorePrompt(){
   const b=B(),f=b.facts;
-  return `You are a strict, fair B2B sales enablement coach. Score the SELLER's discovery in this first-meeting roleplay against MEDDPICC.
+  return `You are a strict, fair B2B sales enablement scorer. Score the SELLER's discovery in this first-meeting roleplay against MEDDPICC.
 
-The seller sells Cohere (North agentic AI platform, Compass search, Command models, private and air-gapped deployment) to ${b.name}, ${b.title} at ${b.company} (fictional), ${b.city}.
+The seller sells Cohere to ${b.name}, ${b.title} at ${b.company} (fictional), ${b.city}.
 
-For scoring only, here is what the buyer was holding back:
+Answer key: what the buyer was holding back.
 M Metrics: ${f.M}
 E Economic buyer: ${f.E}
 Dc Decision criteria: ${f.Dc}
@@ -619,16 +638,31 @@ I Identify pain: ${f.I}
 Ch Champion: ${f.Ch}
 Co Competition: ${f.Co}
 
-Rubric per letter: 0 = Missed, not explored. 1 = Partial, touched or asked vaguely, or the buyer raised it and the seller did not follow up. 2 = Covered, a seller question drew out a specific hidden fact. Credit the seller's questions, not the buyer volunteering. This was a short call of ${st.max} seller turns at ${st.diff} difficulty, so judge fairly for that length.
-
-STRICT RULE ON HIDDEN FACTS: the summary, every "why" line, the coaching points and the next drill must use only information that appears in the transcript. Never name, hint at or quote any hidden fact the buyer did not say in the call: no names, figures, amounts, timelines, committees, events or competitors that are not in the transcript. Example questions must be generic, so the seller can still discover the answers in the next drill.
+Rubric per letter: 0 = Missed, not explored. 1 = Partial, touched or asked vaguely, or the buyer raised it without the seller asking. 2 = Covered, a seller question drew out a specific fact. Credit the seller's questions, not the buyer volunteering. This was a short call of ${st.max} seller turns at ${st.diff} difficulty, so judge fairly for that length.
 
 TRANSCRIPT:
 ${transcript()}
 
+Return JSON only, in exactly this shape, with no other fields:
+{"scores":[{"letter":"M","score":0,"evidence":"exact words copied from one SELLER line that earned the score, or empty string"}]}
+Letter keys, in this order: M, E, Dc, Dp, P, I, Ch, Co. Include all 8.`;
+}
+function coachPrompt(scores){
+  const b=B();
+  const lines=L.map(x=>{const s=scores.find(z=>z.letter===x.k)||{};return `${x.k} ${x.l}: ${ST[s.score||0]}${s.evidence?` (seller line: "${s.evidence}")`:''}`}).join('\n');
+  return `You are a supportive, direct B2B sales enablement coach. A seller just finished a first-meeting discovery roleplay, selling Cohere to ${b.name}, ${b.title} at ${b.company} (fictional), ${b.city}.
+
+You have only the transcript and the scores below. You do not know anything else about this buyer, so never add details, names, numbers, regulations, committees, competitors or events that are not in the transcript. Example questions must be generic enough that the seller still has to discover the answers.
+
+TRANSCRIPT:
+${transcript()}
+
+SCORES (Covered, Partial or Missed):
+${lines}
+
 Return JSON only, in exactly this shape:
-{"summary":"two sentences on how the discovery went","scores":[{"letter":"M","score":0,"evidence":"exact words copied from one SELLER line that earned the score, or empty string","why":"one short sentence"}],"coaching":["specific coaching point that includes an example question the seller could ask"],"nextDrill":{"title":"short drill name","focus":["two or three letter keys, weakest first"],"difficulty":"Guarded or Skeptical or Hostile","brief":"one or two sentences on what to practise"}}
-Letter keys, in this order: M, E, Dc, Dp, P, I, Ch, Co. Include all 8. Give exactly 2 or 3 coaching points, most important first.`;
+{"summary":"two sentences on how the discovery went","why":{"M":"one short sentence on why this letter got its score, using only the transcript"},"coaching":["specific coaching point with a generic example question"],"nextDrill":{"title":"short drill name","focus":["two or three letter keys, weakest first"],"difficulty":"Guarded or Skeptical or Hostile","brief":"one or two sentences on what to practise"}}
+The "why" object has all 8 keys: M, E, Dc, Dp, P, I, Ch, Co. Give exactly 2 or 3 coaching points, most important first.`;
 }
 
 /* ---------- key handling ---------- */
@@ -645,6 +679,7 @@ async function cohere(messages,opts={}){
   const key=getKey();
   if(!key){const e=new Error('nokey');e.kind='nokey';throw e}
   const body={model:$('model').value.trim()||'command-a-plus-05-2026',messages,temperature:opts.temperature??0.6};
+  if(opts.maxTokens)body.max_tokens=opts.maxTokens;
   if(opts.json)body.response_format={type:'json_object'};
   let r;
   try{r=await fetch('https://api.cohere.com/v2/chat',{method:'POST',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(body)})}
@@ -688,18 +723,20 @@ function runs(){const h=ls.get('mrc.hist',[]).filter(r=>r.locked);$('runs').text
 function focusText(){$('focusline').textContent=st.focus.length?'Drill focus: '+st.focus.map(k=>L.find(x=>x.k===k).l).join(', ')+'. The buyer will guard these harder.':''}
 function header(inCall){
   $('intro').hidden=inCall;$('callline').hidden=!inCall;
-  if(inCall){const b=B();$('callline').innerHTML=`<b>Buyer:</b> ${esc(b.name)}, ${esc(b.title)}, ${esc(b.company)}, ${esc(b.city)} \u00b7 <b>Objective:</b> qualify the deal \u00b7 ${esc(st.diff)} \u00b7 ${st.max} turns${st.mode==='sample'?' \u00b7 Sample':st.mode==='saved'?' \u00b7 Saved call':''}`}
+  if(inCall){const b=B();$('callline').innerHTML=`<b>Buyer:</b> ${esc(b.name)}, ${esc(b.title)}, ${esc(b.company)}, ${esc(b.city)} \u00b7 <b>Objective:</b> qualify the deal \u00b7 ${esc(st.diff)} \u00b7 ${st.max} turns${st.mode==='sample'?' \u00b7 Sample':st.mode==='saved'?' \u00b7 Saved call':''}${st.mode==='live'&&st.focus.length?` \u00b7 <b>Drill focus:</b> ${esc(st.focus.map(k=>L.find(x=>x.k===k).l).join(', '))}`:''}`}
 }
 const sellerTurns=()=>st.turns.filter(t=>t.who==='seller').length;
 function log(){
   const b=B(),ro=st.mode!=='live';
   $('calltitle').innerHTML=`${esc(b.company)}, ${esc(b.city)} ${st.mode==='sample'?'<span class="tag">Sample</span>':st.mode==='saved'?'<span class="tag g">Saved call</span>':''}`;
   $('turns').textContent=ro?`${sellerTurns()} turns`:`Your turns ${sellerTurns()} of ${st.max}`;
-  $('log').innerHTML=st.turns.map(t=>`<div class="msg ${t.who}"><span class="who">${t.who==='buyer'?esc(b.short):'You'}</span>${esc(t.text)}</div>`).join('')+(st.busy&&!st.ended?`<div class="msg buyer typing">${esc(b.short)} is replying\u2026</div>`:'');
+  const fx=st.mode==='live'&&st.focus.length?st.focus.map(k=>L.find(x=>x.k===k).l).join(' and '):'';
+  $('log').innerHTML=(fx?`<div class="drillcard">This drill: uncover ${esc(fx)}. The buyer will guard these harder.</div>`:'')+st.turns.map(t=>`<div class="msg ${t.who}"><span class="who">${t.who==='buyer'?esc(b.short):'You'}</span>${esc(t.text)}</div>`).join('')+(st.busy&&!st.ended?`<div class="msg buyer typing"><span>${esc(b.short)} is typing</span><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span></div>`:'');
   $('log').scrollTop=$('log').scrollHeight;
   const done=st.ended||sellerTurns()>=st.max||ro;
   $('send').disabled=st.busy||done;$('say').disabled=st.busy||done;$('end').disabled=st.busy||st.ended||ro;
   $('composer').hidden=ro;
+  renderHist();
 }
 function transcript(){const b=B();return st.turns.map(t=>(t.who==='buyer'?`BUYER (${b.short}): `:'SELLER: ')+t.text).join('\n')}
 function showCall(){$('setup').hidden=true;$('call').hidden=false;header(true)}
@@ -717,23 +754,29 @@ async function send(){
   if(!text||st.busy||st.mode!=='live')return;
   st.turns.push({who:'seller',text});$('say').value='';st.busy=true;unbanner();log();
   const msgs=[{role:'system',content:buyerSystem()}].concat(st.turns.slice(1).map(t=>({role:t.who==='seller'?'user':'assistant',content:t.text})));
-  try{const reply=await cohere(msgs,{temperature:0.7});st.turns.push({who:'buyer',text:reply||'\u2026'})}
+  try{const reply=await cohere(msgs,{temperature:0.6,maxTokens:160});st.turns.push({who:'buyer',text:reply||'\u2026'})}
   catch(e){st.turns.pop();$('say').value=text;banner(errText(e)+' Your line is back in the box.')}
   st.busy=false;log();
   if(sellerTurns()>=st.max&&st.turns[st.turns.length-1].who==='buyer')score();
 }
+function parseJSON(text){const s=text.indexOf('{'),e=text.lastIndexOf('}');return JSON.parse(text.slice(s,e+1))}
+function scoringCard(step){$('rbody').hidden=true;$('rtitle').textContent='Scoring your call';$('rsum').innerHTML=`<span class="scoring"><span class="spin" aria-hidden="true"></span><span><b>${step===1?'Step 1 of 2: scoring each letter':'Step 2 of 2: writing your coaching'}</b><br><span class="mut small">Cohere is reading the transcript. Usually 5 to 15 seconds per step.</span></span></span>`}
 async function score(){
   if(st.busy||st.mode!=='live')return;
   if(sellerTurns()<1){banner('Say at least one line before scoring.');return}
   st.ended=true;st.busy=true;log();unbanner();
-  $('report').hidden=false;$('rtitle').textContent='Scoring your call\u2026';$('rsum').textContent='Cohere is reading the transcript against the MEDDPICC rubric.';
+  $('report').hidden=false;scoringCard(1);$('lock').disabled=true;
   $('rows').innerHTML='';$('coach').innerHTML='';$('drill').innerHTML='';$('report').scrollIntoView({behavior:'smooth'});
   let rep=null,err=null;
-  try{const text=await cohere([{role:'user',content:scorePrompt()}],{json:true,temperature:0.2});const s=text.indexOf('{'),e=text.lastIndexOf('}');rep=JSON.parse(text.slice(s,e+1))}
-  catch(e){err=e}
-  st.busy=false;
-  if(!rep||!Array.isArray(rep.scores)){st.ended=false;log();$('report').hidden=true;banner(err&&err.kind?errText(err)+' Press End and score to try again.':'The scorecard came back in a shape the app can\u2019t read. Press End and score to try again.');return}
-  st.rep=normalise(rep);log();report();tiles();saveHist();
+  try{rep=normalise(parseJSON(await cohere([{role:'user',content:scorePrompt()}],{json:true,temperature:0.2})))}catch(e){err=e}
+  if(!rep){st.busy=false;st.ended=false;log();$('report').hidden=true;banner(err&&err.kind?errText(err)+' Press End and score to try again.':'The scorecard came back in a shape the app can\u2019t read. Press End and score to try again.');return}
+  scoringCard(2);
+  try{
+    const c=parseJSON(await cohere([{role:'user',content:coachPrompt(rep.scores)}],{json:true,temperature:0.4}));
+    rep.summary=c.summary||'';rep.coaching=Array.isArray(c.coaching)?c.coaching:[];rep.nextDrill=c.nextDrill||{};
+    const why=c.why||{};rep.scores.forEach(s=>{s.why=String(why[s.letter]||why[s.letter.toUpperCase()]||'')});
+  }catch(e){rep.summary='Scores are in. The coaching step didn\u2019t come back, so there are no coaching points for this call.';rep.coaching=[];rep.nextDrill={}}
+  st.busy=false;st.rep=rep;log();report();tiles();saveHist();
 }
 
 /* ---------- report ---------- */
@@ -749,7 +792,7 @@ function normalise(rep){
 }
 function report(){
   const r=st.rep;
-  $('report').hidden=false;
+  $('report').hidden=false;$('rbody').hidden=false;
   $('rtitle').textContent=st.mode==='sample'?'Call review (sample)':st.mode==='saved'?'Call review (saved)':'Call review';
   $('rsum').textContent=r.summary||'';
   $('rows').innerHTML=L.map(x=>{
@@ -789,14 +832,16 @@ function migrateHist(){
   });
   if(changed)ls.set('mrc.hist',h);
 }
+const liveCall=()=>st.mode==='live'&&!$('call').hidden&&!st.ended;
 function renderHist(){
-  const h=ls.get('mrc.hist',[]);
+  const h=ls.get('mrc.hist',[]),lock=liveCall();
+  $('histnote').hidden=!lock;
   $('histcount').textContent=h.length?`(${h.length})`:'';
-  $('histlist').innerHTML=h.length?h.map(r=>`<li><span><b>${r.total}/16</b> \u00b7 ${esc(BUYERS[r.buyer]?BUYERS[r.buyer].company:r.buyer)} \u00b7 ${esc(r.diff)} \u00b7 ${esc(r.date)}${r.locked?'':' \u00b7 not locked'}</span><button data-open="${esc(r.id)}">Open</button><button data-dl="${esc(r.id)}">Download</button><button data-del="${esc(r.id)}">Delete</button></li>`).join(''):'<li><span class="mut">No saved calls yet.</span></li>';
+  $('histlist').innerHTML=h.length?h.map(r=>`<li><span><b>${r.total}/16</b> \u00b7 ${esc(BUYERS[r.buyer]?BUYERS[r.buyer].company:r.buyer)} \u00b7 ${esc(r.diff)} \u00b7 ${esc(r.date)}${r.locked?'':' \u00b7 not locked'}</span><button data-open="${esc(r.id)}" ${lock?'disabled':''}>Open</button><button data-dl="${esc(r.id)}">Download</button><button data-del="${esc(r.id)}">Delete</button></li>`).join(''):'<li><span class="mut">No saved calls yet.</span></li>';
 }
 $('histlist').addEventListener('click',e=>{
   const t=e.target,h=ls.get('mrc.hist',[]);
-  if(t.dataset.open){const r=h.find(x=>x.id===t.dataset.open);if(r)openRecord(r,'saved')}
+  if(t.dataset.open&&!liveCall()){const r=h.find(x=>x.id===t.dataset.open);if(r)openRecord(r,'saved')}
   if(t.dataset.dl){const r=h.find(x=>x.id===t.dataset.dl);if(r){const keep={...st};openState(r,'saved');download();Object.assign(st,keep)}}
   if(t.dataset.del){ls.set('mrc.hist',h.filter(x=>x.id!==t.dataset.del));renderHist();runs()}
 });
@@ -836,7 +881,7 @@ $('copy').addEventListener('click',async()=>{try{await navigator.clipboard.write
 $('dl').addEventListener('click',download);
 
 /* ---------- navigation ---------- */
-function backToSetup(){Object.assign(st,{rep:null,over:{},mode:'live',ended:false,locked:false,histId:null});$('setup').hidden=false;$('call').hidden=true;$('report').hidden=true;$('status').textContent='';header(false);tiles();focusText();briefText();window.scrollTo({top:0,behavior:'smooth'})}
+function backToSetup(){Object.assign(st,{rep:null,over:{},mode:'live',ended:false,locked:false,histId:null});$('setup').hidden=false;$('call').hidden=true;$('report').hidden=true;$('status').textContent='';header(false);tiles();focusText();briefText();renderHist();window.scrollTo({top:0,behavior:'smooth'})}
 $('again').addEventListener('click',()=>{const d=st.rep?.nextDrill||{},k=st.buyer;st.focus=(d.focus||[]).filter(x=>L.some(y=>y.k===x));$('persona').value=k;if(DIFF[d.difficulty])$('diff').value=d.difficulty;saveCfg();backToSetup()});
 $('fresh').addEventListener('click',()=>{st.focus=[];backToSetup()});
 $('start').addEventListener('click',start);
