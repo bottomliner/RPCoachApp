@@ -27,7 +27,7 @@ A 4-turn run uses about 5 Cohere calls. Sample sessions use none. The free trial
 
 ## Other features
 
-- **Sample sessions.** Five saved calls per buyer, from weak (1–2/16) to complete (16/16). "Play sample session" and "Next sample" rotate through them. They work offline.
+- **Sample sessions.** Five saved calls per buyer, from weak (1–2/16) to complete (16/16). "Play sample session" and "Next sample" show them in random order, with no repeats until all five have played, then a new random round starts. They work offline.
 - **History.** Your last 20 scored calls, kept in this browser. Open, download as text, or delete.
 - **Coach view.** Footer button, code-gated. Shows each buyer's brief, hidden facts, the ideal question per letter, a model 16/16 call and sources. The code sits in the page source, so it stops casual peeking during practice but isn't real security. For a real rollout, buyer briefs would live server-side.
 

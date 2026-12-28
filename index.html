@@ -803,16 +803,22 @@ $('histlist').addEventListener('click',e=>{
 function openState(r,mode){Object.assign(st,{buyer:r.buyer,diff:r.diff,max:r.max,turns:r.turns,rep:r.rep,over:{...(r.over||{})},locked:!!r.locked,ended:true,mode,busy:false,histId:mode==='saved'?r.id:null})}
 function openRecord(r,mode){unbanner();openState(r,mode);$('status').textContent='';showCall();log();report();tiles();$('call').scrollIntoView({behavior:'smooth'})}
 
-/* ---------- samples (rotate per buyer, no Cohere calls) ---------- */
+/* ---------- samples (shuffled per buyer, no repeats until all 5 are shown, no Cohere calls) ---------- */
 function playSample(){
   const k=$('setup').hidden?st.buyer:$('persona').value;
-  const list=SAMPLES[k],idx=ls.get('mrc.sampleIdx',{}),i=(idx[k]||0)%list.length;
-  idx[k]=i+1;ls.set('mrc.sampleIdx',idx);
+  const list=SAMPLES[k],q=ls.get('mrc.sampleQueue',{}),last=ls.get('mrc.sampleLast',{});
+  let queue=Array.isArray(q[k])?q[k].filter(n=>n<list.length):[];
+  if(!queue.length){
+    queue=list.map((_,n)=>n);
+    for(let a=queue.length-1;a>0;a--){const b=Math.floor(Math.random()*(a+1));[queue[a],queue[b]]=[queue[b],queue[a]]}
+    if(queue.length>1&&queue[0]===last[k])queue.push(queue.shift()); // never the same sample twice in a row across rounds
+  }
+  const i=queue.shift();q[k]=queue;last[k]=i;ls.set('mrc.sampleQueue',q);ls.set('mrc.sampleLast',last);
   const s=list[i];
   const turns=[{who:'buyer',text:BUYERS[k].open[s.diff]}].concat(s.t.map((text,n)=>({who:n%2===0?'seller':'buyer',text})));
   const rep={summary:s.sum,scores:L.map(x=>({letter:x.k,score:s.s[x.k][0],evidence:s.s[x.k][1],why:s.s[x.k][2]})),coaching:s.c,nextDrill:s.d};
   openRecord({buyer:k,diff:s.diff,max:Math.ceil(s.t.length/2),turns,rep,over:{},locked:false},'sample');
-  $('rtitle').textContent=`Call review (sample ${i+1} of ${list.length})`;
+  $('rtitle').textContent=`Call review (sample, ${list.length-queue.length} of ${list.length} this round)`;
 }
 
 /* ---------- export ---------- */
@@ -851,7 +857,7 @@ function cvRender(){
   <h3>Opening lines</h3><dl>${Object.entries(b.open).map(([d,t])=>`<dt>${esc(d)}</dt><dd>${esc(t)}</dd>`).join('')}</dl>
   <h3>Hidden facts</h3><dl>${L.map(x=>`<dt>${show(x.k)} ${esc(x.l)}</dt><dd>${esc(b.facts[x.k])}</dd>`).join('')}</dl>
   <h3>Ideal call: one question per letter</h3><dl>${L.map(x=>`<dt>${show(x.k)} ${esc(x.l)}</dt><dd>\u201c${esc(IDEAL[cvTab][x.k][0])}\u201d<br><span class="mut small">Unlocks: ${esc(IDEAL[cvTab][x.k][1])}</span></dd>`).join('')}</dl>
-  <h3>Model call (sample 5, 16/16)</h3><div style="display:flex;flex-direction:column;gap:8px">${[BUYERS[cvTab].open[SAMPLES[cvTab][4].diff]].concat(SAMPLES[cvTab][4].t).map((t,n)=>`<div class="msg ${n%2?'seller':'buyer'}" style="max-width:100%"><span class="who">${n%2?'Seller':esc(b.short)}</span>${esc(t)}</div>`).join('')}</div>
+  <h3>Model call (the 16/16 sample)</h3><div style="display:flex;flex-direction:column;gap:8px">${[BUYERS[cvTab].open[SAMPLES[cvTab][4].diff]].concat(SAMPLES[cvTab][4].t).map((t,n)=>`<div class="msg ${n%2?'seller':'buyer'}" style="max-width:100%"><span class="who">${n%2?'Seller':esc(b.short)}</span>${esc(t)}</div>`).join('')}</div>
   <h3>Samples</h3><p>${SAMPLES[cvTab].length} saved calls, scores ${SAMPLES[cvTab].map(s=>L.reduce((a,x)=>a+s.s[x.k][0],0)+'/16').join(', ')}.</p>
   <h3>Sources</h3><p>${esc(b.sources)}</p>`;
 }
