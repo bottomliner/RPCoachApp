@@ -644,7 +644,7 @@ I Identify pain: ${f.I}
 Ch Champion: ${f.Ch}
 Co Competition: ${f.Co}
 
-Rubric per letter: 0 = Missed, not explored. 1 = Partial, touched or asked vaguely, or the buyer raised it without the seller asking. 2 = Covered, a seller question drew out a specific fact. Credit the seller's questions, not the buyer volunteering. A catch-all or demanding question (such as "tell me everything" or "tell me all about X") earns at most 1, even if the buyer answered it: 2 needs a specific question. Score each letter only by what the buyer said about that letter: a description of a competitor's product is not the buyer's decision criteria. This was a short call of ${st.max} seller turns at ${st.diff} difficulty, so judge fairly for that length.
+Rubric per letter: 0 = Missed, not explored. 1 = Partial, touched or asked vaguely, or the buyer raised it without the seller asking. 2 = Covered, a seller question drew out a specific fact. Credit the seller's questions, not the buyer volunteering. A catch-all or demanding question (such as "tell me everything" or "tell me all about X") earns at most 1, even if the buyer answered it: 2 needs a specific question. Score each letter only by what the buyer said about that letter: a description of a competitor's product is not the buyer's decision criteria. A seller's stated assumption that the buyer confirms or corrects ("you decide this alone, is that correct?") counts as the seller drawing out whatever the buyer says in reply. This was a short call of ${st.max} seller turns at ${st.diff} difficulty, so judge fairly for that length.
 
 TRANSCRIPT:
 ${transcript()}
@@ -871,7 +871,7 @@ $('lock').addEventListener('click',()=>{
 function saveHist(){
   const h=ls.get('mrc.hist',[]);
   if(!st.histId)st.histId=Date.now().toString(36);
-  const rec={id:st.histId,date:new Date().toLocaleString(),buyer:st.buyer,diff:st.diff,max:st.max,turns:st.turns,rep:st.rep,over:st.over,locked:st.locked,total:total()};
+  const rec={id:st.histId,date:new Date().toLocaleString(),buyer:st.buyer,diff:st.diff,max:st.max,refuseTurn:st.refuseTurn||0,turns:st.turns,rep:st.rep,over:st.over,locked:st.locked,total:total()};
   const i=h.findIndex(x=>x.id===rec.id);if(i>=0)h[i]=rec;else h.unshift(rec);
   ls.set('mrc.hist',h.slice(0,20));renderHist();runs();
 }
@@ -897,7 +897,7 @@ $('histlist').addEventListener('click',e=>{
   if(t.dataset.dl){const r=h.find(x=>x.id===t.dataset.dl);if(r){const keep={...st};openState(r,'saved');download();Object.assign(st,keep)}}
   if(t.dataset.del){ls.set('mrc.hist',h.filter(x=>x.id!==t.dataset.del));renderHist();runs()}
 });
-function openState(r,mode){Object.assign(st,{buyer:r.buyer,diff:r.diff,max:r.max,turns:r.turns,rep:r.rep,over:{...(r.over||{})},locked:!!r.locked,ended:true,mode,busy:false,histId:mode==='saved'?r.id:null})}
+function openState(r,mode){Object.assign(st,{buyer:r.buyer,diff:r.diff,max:r.max,refuseTurn:r.refuseTurn||0,turns:r.turns,rep:r.rep,over:{...(r.over||{})},locked:!!r.locked,ended:true,mode,busy:false,histId:mode==='saved'?r.id:null})}
 function openRecord(r,mode){unbanner();openState(r,mode);$('status').textContent='';showCall();log();report();tiles();$('call').scrollIntoView({behavior:'smooth'})}
 
 /* ---------- samples (shuffled per buyer, no repeats until all 5 are shown, no Cohere calls) ---------- */
@@ -922,7 +922,7 @@ function playSample(){
 function reportText(){
   const r=st.rep,b=B();if(!r)return transcript();
   const lines=L.map(x=>{const s=(r.scores||[]).find(z=>z.letter===x.k)||{};const ai=Number(s.score)||0,f=finalScore(x.k);return `${show(x.k)} ${x.l}: AI ${ST[ai]}, final ${ST[f]}${f!==ai?' (overridden)':''}${s.evidence?' | "'+s.evidence+'"':''}`});
-  return `MEDDPICC Roleplay Coach${st.mode==='sample'?' (sample)':''}\nBuyer: ${b.name}, ${b.title}, ${b.company} (fictional), ${b.city}\nDifficulty: ${st.diff} \u00b7 ${sellerTurns()} turns \u00b7 ${new Date().toLocaleDateString()}\n\nTRANSCRIPT\n${transcript()}\n\nSCORES (${total()}/16)\n${lines.join('\n')}\n\nSUMMARY\n${r.summary||''}\n\nCOACHING\n${(r.coaching||[]).map((c,i)=>`${i+1}. ${c}`).join('\n')}\n\nNEXT DRILL\n${r.nextDrill?.title||''}: ${r.nextDrill?.brief||''}`;
+  return `MEDDPICC Roleplay Coach${st.mode==='sample'?' (sample)':''}\nBuyer: ${b.name}, ${b.title}, ${b.company} (fictional), ${b.city}\nDifficulty: ${st.diff} \u00b7 ${sellerTurns()} turns \u00b7 ${new Date().toLocaleDateString()}\n\nTRANSCRIPT\n${transcript()}\n\nSCORES (${total()}/16)\n${lines.join('\n')}\n\nSUMMARY\n${r.summary||''}\n\nCOACHING\n${(r.coaching||[]).map((c,i)=>`${i+1}. ${c}`).join('\n')}\n\nNEXT DRILL\n${r.nextDrill?.title||''}: ${r.nextDrill?.brief||''}${st.mode!=='sample'&&st.refuseTurn?`\n\nTEST INFO\nHidden refusal turn: ${st.refuseTurn}. A \u201ctell me everything\u201d line also triggers a refusal note.`:''}`;
 }
 function download(){
   const blob=new Blob([reportText()],{type:'text/plain'}),a=document.createElement('a');
