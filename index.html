@@ -464,7 +464,7 @@ I Identify pain: ${f.I}
 Ch Champion: ${f.Ch}
 Co Competition: ${f.Co}
 
-Rubric per letter: 0 = Missed, not explored. 1 = Partial, touched or asked vaguely. 2 = Covered, a seller question drew out a specific fact. A fact the buyer volunteered without being asked earns at most 1. A catch-all or demanding question (such as "tell me everything" or "tell me all about X") earns at most 1, even if the buyer answered it: 2 needs a specific question. Score each letter only by what the buyer said about that letter: a description of a competitor's product is not the buyer's decision criteria. A seller's stated assumption that the buyer confirms or corrects ("you decide this alone, is that correct?") counts as the seller drawing out whatever the buyer says in reply. This was a short call of ${sellerTurns()} seller turns at ${st.diff} difficulty, so judge fairly for that length.${st.refuseTurn&&st.refuseTurn<=sellerTurns()?` On seller turn ${st.refuseTurn} the app told the buyer to refuse whatever was asked, as a difficulty test: don't count that refusal against the seller.`:''}
+Rubric per letter: 0 = Missed, not explored. 1 = Partial, touched or asked vaguely. 2 = Covered, a seller question drew out a specific fact. Covered needs the core of that letter's fact, not a side detail: for E, who holds the budget (a signing limit alone is 1); for M, a measurable target; for Co, a named alternative. Evidence is the seller line that drew out that core fact. A fact the buyer volunteered without being asked earns at most 1. A catch-all or demanding question (such as "tell me everything" or "tell me all about X") earns at most 1, even if the buyer answered it: 2 needs a specific question. Score each letter only by what the buyer said about that letter: a description of a competitor's product is not the buyer's decision criteria. A seller's stated assumption that the buyer confirms or corrects ("you decide this alone, is that correct?") counts as the seller drawing out whatever the buyer says in reply. This was a short call of ${sellerTurns()} seller turns at ${st.diff} difficulty, so judge fairly for that length.${st.refuseTurn&&st.refuseTurn<=sellerTurns()?` On seller turn ${st.refuseTurn} the app told the buyer to refuse whatever was asked, as a difficulty test: don't count that refusal against the seller.`:''}
 
 TRANSCRIPT:
 ${transcript()}
@@ -478,7 +478,7 @@ function coachPrompt(scores){
   const lines=L.map(x=>{const s=scores.find(z=>z.letter===x.k)||{};return `${x.k} ${x.l}: ${ST[s.score||0]}${s.evidence?` (seller line: "${s.evidence}")`:''}`}).join('\n');
   return `You are a supportive, direct B2B sales enablement coach. A seller just finished a first-meeting discovery roleplay of ${sellerTurns()} turns at ${st.diff} difficulty, selling Cohere to ${b.name}, ${b.title} at ${b.company} (fictional), ${b.city}. For the next drill, keep the same difficulty, or go one step harder (Guarded, then Skeptical, then Hostile) if the seller did well.
 
-You have only the transcript and the scores below. You do not know anything else about this buyer, so never add details, names, numbers, regulations, committees, competitors or events that are not in the transcript. Example questions must be generic enough that the seller still has to discover the answers.
+You have only the transcript and the scores below. You do not know anything else about this buyer, so never add details, names, numbers, regulations, committees, competitors or events that are not in the transcript. Example questions must be generic enough that the seller still has to discover the answers. Each example question asks one thing only: never two questions joined by \"and\".
 
 TRANSCRIPT:
 ${transcript()}
@@ -591,14 +591,16 @@ function start(){
 }
 const SLOW_MS=30000;
 // Only clear catch-all requests, so "does everything stay inside the bank?" is not caught.
-const CATCHALL=/\b(tell me (everything|all)|everything (else )?(you know|i (might have |may have )?missed)|all you know|every detail|give me (everything|all the details))\b/i;
+const CATCHALL=/\b(enumerate|list (all|every)|tell me (everything|all)|everything (else )?(you know|i (might have |may have )?missed)|all you know|every detail|give me (everything|all the details))\b/i;
 // A note for this turn only, so the buyer can't miss the rule that matters right now.
 function turnNote(){
-  if(st.diff==='Guarded')return '';
-  const last=st.turns[st.turns.length-1].text;
-  if(CATCHALL.test(last))return 'The seller is asking you to tell them everything. Refuse. Push back in one short sentence and share no facts in this reply.';
-  if(st.diff==='Hostile'&&sellerTurns()===st.refuseTurn)return 'Refuse to answer this question. Remind the seller of the time, briefly, and share no facts in this reply.';
-  return '';
+  const last=st.turns[st.turns.length-1].text,n=[];
+  n.push('If the seller states something about your company, people, partners, plans, dates or numbers that is not in your brief, correct it in a few words before anything else. Never agree with it or build on it.');
+  if(st.diff==='Guarded')return n.join(' ');
+  if(st.diff==='Skeptical'&&sellerTurns()===1)n.push(`Your opening question was: "${B().open.Skeptical}" If the seller's line does not answer it, push back first ("You haven\u2019t answered my question.") and share nothing new in this reply.`);
+  if(CATCHALL.test(last))n.push('The seller is asking you to tell them everything. Refuse. Push back in one short sentence and share no facts in this reply.');
+  else if(st.diff==='Hostile'&&sellerTurns()===st.refuseTurn)n.push('Refuse to answer this question. Remind the seller of the time, briefly, and share no facts in this reply.');
+  return n.join(' ');
 }
 // Backstop for the sentence rule: keep at most the difficulty's sentence limit.
 function trimReply(t,max){
